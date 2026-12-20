@@ -837,6 +837,22 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     if (res.error) toast('Error al borrar en Supabase: ' + res.error.message);
   }
 
+  function applySaldoDelta(metodo, delta) {
+    if (!delta) return;
+    var ajId = metodo === 'Efectivo' ? 'saldo_efectivo' : 'saldo_tarjeta';
+    var nextAj = Math.round((getAjuste(ajId, 0) + delta) * 100) / 100;
+    var idxAj = S.ajustes.findIndex(function (x) { return x.id === ajId; });
+    if (idxAj >= 0) S.ajustes[idxAj] = { id: ajId, valor: nextAj };
+    else S.ajustes.push({ id: ajId, valor: nextAj });
+    var ef = getAjuste('saldo_efectivo', 0);
+    var tj = getAjuste('saldo_tarjeta', 0);
+    var tot = Math.round((ef + tj) * 100) / 100;
+    var idxTot = S.ajustes.findIndex(function (x) { return x.id === 'saldo'; });
+    if (idxTot >= 0) S.ajustes[idxTot] = { id: 'saldo', valor: tot };
+    else S.ajustes.push({ id: 'saldo', valor: tot });
+    lastStateUpdatedAt = new Date().toISOString();
+  }
+
   function put(col, item) {
     var id = item.id || uid();
     var full = Object.assign({}, item, { id: id });
@@ -846,7 +862,18 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       full._pendingSync = true;
     }
     var i = S[col].findIndex(function (x) { return x.id === id; });
+    var prevItem = i >= 0 ? S[col][i] : null;
     if (i >= 0) S[col][i] = full; else S[col].push(full);
+    if (col === 'gastos') {
+      var delta = (full.tipo === 'ingreso' ? 1 : -1) * num(full.importe);
+      var prevDelta = prevItem ? ((prevItem.tipo === 'ingreso' ? 1 : -1) * num(prevItem.importe)) : 0;
+      if (prevItem && prevItem.metodo !== full.metodo) {
+        applySaldoDelta(prevItem.metodo, -prevDelta);
+        applySaldoDelta(full.metodo, delta);
+      } else {
+        applySaldoDelta(full.metodo, delta - prevDelta);
+      }
+    }
     if (col !== 'notificaciones') {
       if (col === 'ajustes' && id === 'saldo') {
         pushNotif('Dinero total actualizado', 'Nuevo saldo: ' + money(full.valor), 'saldo', true);
@@ -866,6 +893,9 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   function remove(col, id) {
     var existing = byId(col, id);
     S[col] = S[col].filter(function (x) { return x.id !== id; });
+    if (col === 'gastos' && existing) {
+      applySaldoDelta(existing.metodo, (existing.tipo === 'ingreso' ? -1 : 1) * num(existing.importe));
+    }
     if (col !== 'notificaciones' && existing) {
       pushNotif('Elemento eliminado', (existing.nombre || existing.titulo || existing.concepto || col) + ' borrado.', 'sistema', true);
     }
@@ -1644,8 +1674,42 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
             });
             lastStateUpdatedAt = new Date().toISOString();
             persist(); render();
-            S.gastos.forEach(function (g) { upsertMovimientoDb(g); });
-            toast('Datos restaurados y subiendo a Supabase...');
+            (async function () {
+              var okCount = 0, errMsg = '';
+              for (var i = 0; i < S.gastos.length; i++) {
+                var g = S.gastos[i];
+                var payload = {
+                  fecha: g.fecha || todayStr(),
+                  tipo: g.tipo === 'ingreso' ? 'Ingreso' : 'Gasto',
+                  metodo: g.metodo === 'Efectivo' ? 'Efectivo' : 'Tarjeta',
+                  concepto: g.concepto,
+                  importe: num(g.importe),
+                  categoria: g.categoria || 'Otros',
+                  origen: g.origen || 'manual',
+                  id_externo: g.id_externo || ('app-' + g.id),
+                  user_id: currentUser ? currentUser.id : null
+                };
+                if (!sb || !currentUser) break;
+                var r = await sb.from('movimientos').upsert(payload, { onConflict: 'id_externo' }).select().single();
+                if (r.error && /constraint|unique|conflict|on conflict/i.test(r.error.message || '')) {
+                  r = await sb.from('movimientos').insert(payload).select().single();
+                }
+                if (r.error) errMsg = r.error.message;
+                else {
+                  okCount++;
+                  if (r.data) {
+                    var mapped = mapRowFromDb(r.data);
+                    mapped._pendingSync = false;
+                    S.gastos[i] = mapped;
+                  }
+                }
+              }
+              try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+              await saveEstadoRemote();
+              render();
+              if (errMsg) toast('Subidos ' + okCount + '/' + S.gastos.length + ' · Error: ' + errMsg);
+              else toast('Restaurados y sincronizados ' + okCount + ' movimientos.');
+            })();
           } catch (err) { $('#ferr').textContent = 'JSON inválido.'; $('#ferr').hidden = false; return false; }
         }
       });
