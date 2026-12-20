@@ -738,7 +738,18 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         if (hadKnown && !knownMovIds[k]) newOnes.push(r);
         knownMovIds[k] = true;
       });
-      var localOnly = S.gastos.filter(function (g) { return !g.db_id && g._pendingSync; });
+      var remoteKeys = {};
+      remote.forEach(function (r) {
+        if (r.db_id) remoteKeys[String(r.db_id)] = true;
+        if (r.id_externo) remoteKeys[String(r.id_externo)] = true;
+        if (r.id) remoteKeys[String(r.id)] = true;
+      });
+      var localOnly = S.gastos.filter(function (g) {
+        if (!g._pendingSync) return false;
+        if (g.db_id && remoteKeys[String(g.db_id)]) return false;
+        if (g.id_externo && remoteKeys[String(g.id_externo)]) return false;
+        return true;
+      });
       S.gastos = remote.concat(localOnly);
       if (newOnes.length) {
         newOnes.forEach(function (n) {
@@ -812,8 +823,9 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     if (res.data) {
       var mapped = mapRowFromDb(res.data);
       knownMovIds[String(mapped.db_id || mapped.id)] = true;
-      var idx = S.gastos.findIndex(function (x) { return x.id === item.id || (x.db_id && x.db_id === mapped.db_id); });
+      var idx = S.gastos.findIndex(function (x) { return x.id === item.id || x.id_externo === mapped.id_externo || (x.db_id && x.db_id === mapped.db_id); });
       if (idx >= 0) S.gastos[idx] = mapped;
+      else S.gastos.push(mapped);
       try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
       render();
     }
@@ -1625,7 +1637,15 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
           try {
             var d = JSON.parse(txt);
             COLS.forEach(function (c) { S[c] = Array.isArray(d[c]) ? d[c] : []; });
-            persist(); render(); toast('Datos restaurados.');
+            S.gastos.forEach(function (g) {
+              if (!g.id) g.id = uid();
+              g.id_externo = g.id_externo || ('app-' + g.id);
+              if (!g.db_id) g._pendingSync = true;
+            });
+            lastStateUpdatedAt = new Date().toISOString();
+            persist(); render();
+            S.gastos.forEach(function (g) { upsertMovimientoDb(g); });
+            toast('Datos restaurados y subiendo a Supabase...');
           } catch (err) { $('#ferr').textContent = 'JSON inválido.'; $('#ferr').hidden = false; return false; }
         }
       });
@@ -1636,7 +1656,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     tab = TABS.indexOf(name) >= 0 ? name : 'resumen';
     render(); window.scrollTo(0, 0);
     try { if (location.hash.slice(1) !== tab) location.hash = tab; } catch (e) {}
-    if (tab === 'gastos' || tab === 'resumen') syncTodo(true);
+    if ((tab === 'gastos' || tab === 'resumen') && !S.gastos.some(function (g) { return g._pendingSync; })) syncTodo(true);
   }
   window.addEventListener('hashchange', function () {
     var h = location.hash.slice(1);
