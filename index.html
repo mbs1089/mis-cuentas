@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   color-scheme: light;
@@ -76,7 +77,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45; overflow-x: clip; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
 body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -87,15 +88,28 @@ a { color: var(--accent); text-decoration: none; font-weight: 500; }
 .app {
   max-width: 560px;
   margin: 0 auto;
-  padding-block: 18px 116px;
+  padding-block: 18px 104px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 header.top h1 { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
-header.top span { color: var(--muted); font-size: 13px; text-align: right; text-transform: capitalize; }
+.head-right { display: flex; align-items: center; gap: 8px; }
+header.top span.date-lbl { color: var(--muted); font-size: 13px; text-align: right; text-transform: capitalize; }
 h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin: 22px 0 10px; letter-spacing: 0.01em; color: var(--fg); }
 .note { color: var(--muted); margin: 8px 0; font-size: 14px; }
+
+.auth-wrap {
+  max-width: 420px;
+  margin: 48px auto 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: 0 10px 28px rgba(109, 40, 217, 0.12);
+}
+.auth-wrap h2 { margin: 0 0 6px; font-size: 21px; }
+.auth-wrap p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 
 .hero {
   background: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%);
@@ -132,19 +146,6 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
   line-height: 1.1;
 }
 .hero .sub { margin: 0; font-size: 13.5px; opacity: 0.9; }
-
-.wallets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.wallet {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 13px 14px;
-  text-align: left;
-  width: 100%;
-}
-.wallet .w-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
-.wallet .w-val { margin: 4px 0 0; font-family: var(--font-display); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.wallet .w-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
 
 .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -331,12 +332,10 @@ nav.tabs {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 25;
+  z-index: 20;
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
 .tab {
@@ -410,12 +409,34 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 <div class="app">
   <header class="top">
     <h1>Mis cuentas</h1>
-    <span id="today" class="num"></span>
+    <div class="head-right">
+      <span id="today" class="date-lbl num"></span>
+      <button type="button" class="mini soft" id="btn-sync" hidden>Sincronizar</button>
+      <button type="button" class="mini soft" id="btn-logout" hidden>Salir</button>
+    </div>
   </header>
-  <main id="main" aria-live="polite"></main>
+
+  <section id="auth-screen" class="auth-wrap" hidden>
+    <h2>Inicia sesión</h2>
+    <p>Accede a tus movimientos sincronizados desde Apple Pay y Gmail en Supabase.</p>
+    <form id="auth-form" novalidate>
+      <label class="fld">
+        <span>Correo electrónico</span>
+        <input id="auth-email" type="email" autocomplete="email" required placeholder="tu@correo.com">
+      </label>
+      <label class="fld">
+        <span>Contraseña</span>
+        <input id="auth-password" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </label>
+      <p id="auth-err" class="err" hidden></p>
+      <button type="submit" class="btn primary block" id="auth-submit">Entrar</button>
+    </form>
+  </section>
+
+  <main id="main" aria-live="polite" hidden></main>
 </div>
 
-<nav class="tabs" aria-label="Secciones">
+<nav class="tabs" aria-label="Secciones" hidden>
   <div class="inner">
     <button class="tab" data-tab="resumen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Resumen
@@ -460,6 +481,13 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 
 <script>
 (function () {
+  var SUPABASE_URL = 'https://lbvkxgpdgzodalidcqlf.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_QiH9H3aQDofx8MNGsAYx_w_g5Dvv2LU';
+  var sb = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
+  var currentUser = null;
   var STORE_KEY = 'mis-cuentas-v3';
   var TABS = ['resumen', 'pedidos', 'correo', 'cosas', 'gastos', 'objetivos', 'fijos', 'conectar'];
   var COLS = ['pedidos', 'correos', 'cosas', 'gastos', 'objetivos', 'fijos', 'ajustes'];
@@ -476,7 +504,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var S = {};
   COLS.forEach(function (c) { S[c] = []; });
 
-  var tab = 'resumen', seg = 'camino', segO = 'buscando', catFilter = 'Todas', mailFilter = 'Todas', metodoFilter = 'todos';
+  var tab = 'resumen', seg = 'camino', segO = 'buscando', catFilter = 'Todas', mailFilter = 'Todas';
   var nowD = new Date();
   var ym = { y: nowD.getFullYear(), m: nowD.getMonth() };
 
@@ -517,8 +545,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 
   function seedData() {
     S.ajustes = [
-      { id: 'saldo_tarjeta', valor: 0 },
-      { id: 'saldo_efectivo', valor: 0 },
+      { id: 'saldo', valor: 0 },
       { id: 'presupuesto', limite: 0 },
       { id: 'ahorro_mes', valor: 0 }
     ];
@@ -545,46 +572,109 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       seedData();
     }
   }
+
+  function mapRowFromDb(row) {
+    var tipoDb = String(row.tipo || 'Gasto').toLowerCase();
+    return {
+      id: row.id_externo || row.id,
+      db_id: row.id,
+      id_externo: row.id_externo || null,
+      tipo: tipoDb === 'ingreso' ? 'ingreso' : 'gasto',
+      metodo: row.metodo || 'Tarjeta',
+      concepto: row.concepto || 'Movimiento',
+      importe: num(row.importe),
+      categoria: row.categoria || 'Otros',
+      fecha: row.fecha || todayStr(),
+      origen: row.origen || 'manual',
+      creado: row.created_at ? Date.parse(row.created_at) : Date.now()
+    };
+  }
+
+  async function syncMovimientos(silent) {
+    if (!sb || !currentUser) return;
+    try {
+      var res = await sb
+        .from('movimientos')
+        .select('*')
+        .order('fecha', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (res.error) {
+        if (!silent) toast('Error al sincronizar: ' + res.error.message);
+        return;
+      }
+      var remote = (res.data || []).map(mapRowFromDb);
+      var localOnly = S.gastos.filter(function (g) { return !g.db_id && g._pendingSync; });
+      S.gastos = remote.concat(localOnly);
+      persist();
+      render();
+      if (!silent) toast('Movimientos sincronizados.');
+    } catch (e) {
+      if (!silent) toast('Sin conexión con Supabase.');
+    }
+  }
+
+  async function upsertMovimientoDb(item) {
+    if (!sb || !currentUser) return;
+    var payload = {
+      fecha: item.fecha || todayStr(),
+      tipo: item.tipo === 'ingreso' ? 'Ingreso' : 'Gasto',
+      metodo: item.metodo === 'Efectivo' ? 'Efectivo' : 'Tarjeta',
+      concepto: item.concepto,
+      importe: num(item.importe),
+      categoria: item.categoria || 'Otros',
+      origen: item.origen || 'manual',
+      id_externo: item.id_externo || ('app-' + item.id),
+      user_id: currentUser.id
+    };
+    var res;
+    if (item.db_id) {
+      res = await sb.from('movimientos').update(payload).eq('id', item.db_id).select().single();
+    } else {
+      res = await sb.from('movimientos').upsert(payload, { onConflict: 'id_externo' }).select().single();
+    }
+    if (res.error) {
+      toast('Guardado local; error Supabase: ' + res.error.message);
+      return;
+    }
+    if (res.data) {
+      var mapped = mapRowFromDb(res.data);
+      var idx = S.gastos.findIndex(function (x) { return x.id === item.id || (x.db_id && x.db_id === mapped.db_id); });
+      if (idx >= 0) S.gastos[idx] = mapped;
+      persist();
+      render();
+    }
+  }
+
+  async function deleteMovimientoDb(item) {
+    if (!sb || !currentUser || !item || !item.db_id) return;
+    var res = await sb.from('movimientos').delete().eq('id', item.db_id);
+    if (res.error) toast('Error al borrar en Supabase: ' + res.error.message);
+  }
+
   function put(col, item) {
     var id = item.id || uid();
     var full = Object.assign({}, item, { id: id });
     if (!full.creado) full.creado = Date.now();
+    if (col === 'gastos') {
+      full.id_externo = full.id_externo || ('app-' + id);
+      full._pendingSync = true;
+    }
     var i = S[col].findIndex(function (x) { return x.id === id; });
     if (i >= 0) S[col][i] = full; else S[col].push(full);
     persist(); render();
+    if (col === 'gastos') upsertMovimientoDb(full);
     return id;
   }
   function remove(col, id) {
+    var existing = byId(col, id);
     S[col] = S[col].filter(function (x) { return x.id !== id; });
     persist(); render();
+    if (col === 'gastos') deleteMovimientoDb(existing);
   }
   function byId(col, id) { return S[col].find(function (x) { return x.id === id; }); }
   function getAjuste(id, def) {
     var a = S.ajustes.find(function (x) { return x.id === id; });
     return a ? num(a.valor != null ? a.valor : a.limite) : def;
-  }
-  function hasAjuste(id) {
-    return S.ajustes.some(function (x) { return x.id === id; });
-  }
-
-  function getSaldos() {
-    var baseCard = hasAjuste('saldo_tarjeta') ? getAjuste('saldo_tarjeta', 0) : getAjuste('saldo', 0);
-    var baseCash = hasAjuste('saldo_efectivo') ? getAjuste('saldo_efectivo', 0) : 0;
-    var card = baseCard;
-    var cash = baseCash;
-    S.gastos.forEach(function (g) {
-      var imp = Math.abs(num(g.importe));
-      var delta = g.tipo === 'ingreso' ? imp : -imp;
-      if (g.metodo === 'efectivo') cash += delta;
-      else card += delta;
-    });
-    return {
-      tarjeta: card,
-      efectivo: cash,
-      total: card + cash,
-      baseTarjeta: baseCard,
-      baseEfectivo: baseCash
-    };
   }
 
   var KEYS = [
@@ -622,7 +712,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     var ing = /(ingreso|has recibido|recibido|abono|nomina|nómina)/i.test(t);
     var c = t.match(/\ben\s+(.+?)(?=\s+(?:con|el|a las|desde|de tu|en tu)\b|[.,;]|$)/i);
     var comercio = c ? c[1].trim() : t.slice(0, 40);
-    return { importe: imp, tipo: ing ? 'ingreso' : 'gasto', metodo: 'tarjeta', concepto: comercio, categoria: ing ? 'Otros' : guessCat(t) };
+    return { importe: imp, tipo: ing ? 'ingreso' : 'gasto', concepto: comercio, categoria: ing ? 'Otros' : guessCat(t) };
   }
   function parseOrderEmail(raw) {
     var t = String(raw || '').trim();
@@ -708,8 +798,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   function emptyHTML(text) { return '<div class="empty"><p>' + esc(text) + '</p></div>'; }
 
   function renderPlanner() {
-    var sal = getSaldos();
-    var saldo = sal.total;
+    var saldo = getAjuste('saldo', 0);
     var pend = S.objetivos.filter(function (o) { return o.estado !== 'comprado'; });
     if (!pend.length) return '';
 
@@ -770,21 +859,17 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var views = {
     resumen: function () {
       var k = nowKey(), mv = movs(k), g = soloGastos(mv), gastado = sum(g, 'importe');
-      var sal = getSaldos(), lim = getAjuste('presupuesto', 0);
+      var saldo = getAjuste('saldo', 0), lim = getAjuste('presupuesto', 0);
       var camino = S.pedidos.filter(function (p) { return p.estado !== 'Entregado'; });
       var noLeidos = S.correos.filter(function (c) { return !c.leido; }).length;
       var valorCosas = S.cosas.reduce(function (a, c) { return a + valorCosa(c); }, 0);
       var pendObj = S.objetivos.filter(function (o) { return o.estado !== 'comprado'; }).length;
 
       var sub = 'Gastado este mes: ' + money(gastado) + (lim ? ' · ' + (lim - gastado >= 0 ? 'quedan ' + money(lim - gastado) : 'te has pasado ' + money(gastado - lim)) : '');
-      var h = '<button class="hero" data-act="edit-saldos">' +
-        '<div class="hero-top"><p class="eyebrow">Mi dinero</p><span class="edit-pill">✎ Saldos iniciales</span></div>' +
-        '<p class="big">' + money(sal.total) + '</p>' +
+      var h = '<button class="hero" data-act="edit-saldo">' +
+        '<div class="hero-top"><p class="eyebrow">Mi dinero</p><span class="edit-pill">✎ Editar</span></div>' +
+        '<p class="big">' + money(saldo) + '</p>' +
         '<p class="sub">' + esc(sub) + '</p></button>' +
-        '<div class="wallets">' +
-        '<button class="wallet" data-act="edit-saldos"><div class="w-top"><span>💳 Tarjeta</span><span>Auto Apple Pay</span></div><p class="w-val">' + money(sal.tarjeta) + '</p><p class="w-sub">Base ' + money(sal.baseTarjeta) + '</p></button>' +
-        '<button class="wallet" data-act="edit-saldos"><div class="w-top"><span>💶 Efectivo</span><span>Manual</span></div><p class="w-val">' + money(sal.efectivo) + '</p><p class="w-sub">Base ' + money(sal.baseEfectivo) + '</p></button>' +
-        '</div>' +
         '<div class="quick">' +
         '<button class="btn primary" data-act="add" data-col="gastos">+ Gasto</button>' +
         '<button class="btn" data-act="add" data-col="pedidos">+ Pedido</button>' +
@@ -801,7 +886,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       h += '<h2>Gasto por categoría</h2>' + (g.length ? barsHTML(g, 'importe') : '<p class="note">Aún no hay gastos este mes.</p>');
       h += '<h2>Próximas llegadas</h2>' + (camino.length ? '<ul class="list">' + camino.slice(0, 3).map(function (p) { return pedidoRow(p, false); }).join('') + '</ul>' : '<p class="note">No tienes pedidos pendientes.</p>');
       h += '<div class="addrow"><button class="btn soft block" data-tab="conectar">🔗 Conectar Apple Pay y correo</button></div>';
-      h += '<p class="foot">Tus datos se guardan en este dispositivo (localStorage).</p>' +
+      h += '<p class="foot">Gastos sincronizados con Supabase · Resto guardado en este dispositivo.</p>' +
         '<p class="foot"><button class="mini soft" data-act="backup">Copia de seguridad (JSON)</button></p>';
       return h;
     },
@@ -874,22 +959,12 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     },
 
     gastos: function () {
-      var allMonth = movs(ymKey()).sort(function (a, b) { return (b.fecha || '') < (a.fecha || '') ? -1 : 1; });
-      var all = allMonth.filter(function (x) {
-        if (metodoFilter === 'todos') return true;
-        return (x.metodo || 'tarjeta') === metodoFilter;
-      });
+      var all = movs(ymKey()).sort(function (a, b) { return (b.fecha || '') < (a.fecha || '') ? -1 : 1; });
       var g = soloGastos(all), ing = soloIngresos(all);
       var gt = sum(g, 'importe'), it = sum(ing, 'importe'), bal = it - gt;
       var lim = getAjuste('presupuesto', 0);
-      var sal = getSaldos();
 
       var h = '<div class="month"><button data-act="mes" data-d="-1" aria-label="Mes anterior">‹</button><strong>' + esc(monthLabel(ym.y, ym.m)) + '</strong><button data-act="mes" data-d="1" aria-label="Mes siguiente">›</button></div>';
-      h += '<div class="chips">' +
-        '<button data-act="mfiltro" data-v="todos" aria-pressed="' + (metodoFilter === 'todos') + '">Todos (' + money(sal.total) + ')</button>' +
-        '<button data-act="mfiltro" data-v="tarjeta" aria-pressed="' + (metodoFilter === 'tarjeta') + '">Tarjeta (' + money(sal.tarjeta) + ')</button>' +
-        '<button data-act="mfiltro" data-v="efectivo" aria-pressed="' + (metodoFilter === 'efectivo') + '">Efectivo (' + money(sal.efectivo) + ')</button>' +
-        '</div>';
       if (!lim) {
         h += '<div class="card"><div class="c-top"><div><p class="c-big">Presupuesto del mes</p><p class="c-sub">Fija un máximo mensual.</p></div><button class="mini" data-act="presu">Fijar</button></div></div>';
       } else {
@@ -902,12 +977,12 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         if (g.length) h += '<h2>Por categoría</h2>' + barsHTML(g, 'importe');
         h += '<h2>Movimientos</h2><ul class="list">' + all.map(function (x) {
           var inn = x.tipo === 'ingreso';
-          var mLbl = (x.metodo || 'tarjeta') === 'efectivo' ? 'Efectivo' : 'Tarjeta';
+          var origenTag = x.origen === 'apple_pay' ? 'Apple Pay' : x.origen === 'email' ? 'Gmail' : (x.categoria || 'Otros');
           return '<li class="item"><button class="row" data-act="edit" data-col="gastos" data-id="' + esc(x.id) + '">' +
-            '<span class="r-main"><span class="r-title">' + esc(x.concepto) + '</span><span class="r-meta">' + esc((inn ? 'Ingreso' : x.categoria || 'Otros')) + ' · ' + esc(mLbl) + ' · ' + esc(fmtD(x.fecha)) + '</span></span>' +
+            '<span class="r-main"><span class="r-title">' + esc(x.concepto) + '</span><span class="r-meta">' + esc((inn ? 'Ingreso' : origenTag)) + ' · ' + esc(fmtD(x.fecha)) + '</span></span>' +
             '<span class="r-side"><span class="r-amt' + (inn ? ' in' : '') + '">' + (inn ? '+' : '') + money(x.importe) + '</span></span></button></li>';
         }).join('') + '</ul>';
-      } else h += emptyHTML('No hay movimientos en este filtro.');
+      } else h += emptyHTML('No hay movimientos en este mes.');
       return h;
     },
 
@@ -963,31 +1038,26 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       return '<div class="copyrow"><input id="' + id + '" readonly value="' + esc(val) + '"><button class="mini soft" data-act="copiar" data-id="' + id + '">Copiar</button></div>';
     };
     var h = '<div class="addrow"><button class="btn soft" data-tab="resumen">‹ Volver</button></div>';
-    h += '<p class="note">Conecta <b>Atajos</b> del iPhone para que cada pago con Apple Pay o correo importante abra esta página ya rellena.</p>';
-
-    h += '<section class="guide"><h3>💳 Apple Pay → Gastos (automático en Tarjeta)</h3><ol>' +
-      '<li>Abre <b>Atajos</b> → pestaña <b>Automatización</b> → <b>+</b> → <b>Transacción</b>.</li>' +
-      '<li>Elige tus tarjetas, marca <b>Ejecutar inmediatamente</b> y pulsa <b>Siguiente</b> → <b>Nueva automatización en blanco</b>.</li>' +
-      '<li>Añade <b>Texto</b>: <code>[Importe]|[Comercio]</code>.</li>' +
-      '<li>Añade <b>Codificar URL</b>.</li>' +
-      '<li>Añade <b>Texto</b> con esta dirección + <i>Texto codificado en URL</i>:' + copy('u-ap', urlAP) + '</li>' +
-      '<li>Añade <b>Abrir URL</b>.</li>' +
-      '</ol><p class="note">Pruébalo: <a href="#ap=' + encodeURIComponent('4,50 €|Cafetería Central') + '">simular un pago de 4,50 €</a></p></section>';
-
-    h += '<section class="guide"><h3>✉️ Correo → Correo</h3><ol>' +
-      '<li>En <b>Atajos</b> → <b>Automatización</b> → <b>+</b> → <b>Correo electrónico</b>. Filtra y marca <b>Ejecutar inmediatamente</b>.</li>' +
-      '<li><b>Texto</b>: <code>[Remitente]|[Asunto]|[Contenido]</code>.</li>' +
-      '<li><b>Codificar URL</b> → <b>Texto</b> con esta dirección + texto codificado:' + copy('u-mail', urlMail) + '</li>' +
-      '<li><b>Abrir URL</b>.</li>' +
-      '</ol><p class="note">Pruébalo: <a href="#mail=' + encodeURIComponent('notificaciones@seur.com|Tu pedido está en reparto|Tu envío saldrá a reparto hoy antes de las 19:00.') + '">simular un correo</a></p></section>';
-
-    h += '<section class="guide"><h3>⚠️ Importante</h3><div class="warnbox">' +
-      'Los datos se guardan en el navegador. Si usas la app en pantalla de inicio y Atajos abre Safari, recuerda hacer copias JSON para unificar.' +
-      '</div></section>';
+    h += '<p class="note">Tu atajo de Apple Pay y Google Apps Script ya escriben directo en Supabase; pulsa <b>Sincronizar</b> arriba para traer lo último.</p>';
+    h += '<section class="guide"><h3>💳 Atajo rápido (opcional)</h3><ol>' + copy('u-ap', urlAP) + '</ol></section>';
+    h += '<section class="guide"><h3>✉️ Enlace correo (opcional)</h3><ol>' + copy('u-mail', urlMail) + '</ol></section>';
     return h;
   };
 
   function render() {
+    if (!currentUser) {
+      $('#auth-screen').hidden = false;
+      $('#main').hidden = true;
+      $('nav.tabs').hidden = true;
+      $('#btn-sync').hidden = true;
+      $('#btn-logout').hidden = true;
+      return;
+    }
+    $('#auth-screen').hidden = true;
+    $('#main').hidden = false;
+    $('nav.tabs').hidden = false;
+    $('#btn-sync').hidden = false;
+    $('#btn-logout').hidden = false;
     $('#main').innerHTML = views[tab]();
     document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'); });
   }
@@ -1089,25 +1159,22 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         title: isNew ? 'Nuevo movimiento' : 'Editar movimiento',
         fields: [
           { k: 'tipo', l: 'Tipo', t: 'sel', opts: [['gasto', 'Gasto'], ['ingreso', 'Ingreso']] },
-          { k: 'metodo', l: 'Método (Tarjeta / Efectivo)', t: 'sel', opts: [['tarjeta', 'Tarjeta'], ['efectivo', 'Efectivo']] },
+          { k: 'metodo', l: 'Método', t: 'sel', opts: [['Tarjeta', 'Tarjeta'], ['Efectivo', 'Efectivo']] },
           { k: 'concepto', l: 'Concepto', t: 'text', req: 1, ph: 'Ej. Mercadona' },
           { k: 'importe', l: 'Importe (€)', t: 'num', req: 1 },
           { k: 'categoria', l: 'Categoría', t: 'sel', opts: GASTO_CATS.map(function (x) { return [x, x]; }) },
           { k: 'fecha', l: 'Fecha', t: 'date' }
         ],
-        values: Object.assign({ tipo: item.tipo || 'gasto', metodo: item.metodo || 'tarjeta', concepto: item.concepto, importe: item.importe, categoria: item.categoria || 'Otros', fecha: item.fecha || todayStr() }, p),
+        values: Object.assign({ tipo: item.tipo || 'gasto', metodo: item.metodo || 'Tarjeta', concepto: item.concepto, importe: item.importe, categoria: item.categoria || 'Otros', fecha: item.fecha || todayStr() }, p),
         afterOpen: function () {
           var c = $('#f-concepto'), s = $('#f-categoria');
           c.addEventListener('input', function () { if (isNew) s.value = guessCat(c.value); });
         },
         onSave: function (v) {
           put('gastos', Object.assign({}, item, {
-            tipo: v.tipo,
-            metodo: v.metodo === 'efectivo' ? 'efectivo' : 'tarjeta',
-            concepto: v.concepto.trim(),
-            importe: Math.abs(toNum(v.importe)),
-            categoria: v.categoria,
-            fecha: v.fecha || todayStr()
+            tipo: v.tipo, metodo: v.metodo, concepto: v.concepto.trim(),
+            importe: toNum(v.importe), categoria: v.categoria, fecha: v.fecha || todayStr(),
+            origen: item.origen || 'manual'
           }));
         },
         onDelete: isNew ? null : function () { remove('gastos', item.id); }
@@ -1150,6 +1217,32 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       });
     }
   }
+
+  $('#auth-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!sb) return;
+    var email = $('#auth-email').value.trim();
+    var password = $('#auth-password').value;
+    $('#auth-err').hidden = true;
+    $('#auth-submit').disabled = true;
+    var res = await sb.auth.signInWithPassword({ email: email, password: password });
+    $('#auth-submit').disabled = false;
+    if (res.error) {
+      $('#auth-err').textContent = res.error.message || 'Credenciales incorrectas.';
+      $('#auth-err').hidden = false;
+      return;
+    }
+    currentUser = res.data.user;
+    await syncMovimientos(true);
+    render();
+  });
+
+  $('#btn-sync').addEventListener('click', function () { syncMovimientos(false); });
+  $('#btn-logout').addEventListener('click', async function () {
+    if (sb) await sb.auth.signOut();
+    currentUser = null;
+    render();
+  });
 
   $('#sform').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1196,25 +1289,16 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     else if (a === 'segO') { segO = t.dataset.v; render(); }
     else if (a === 'cat') { catFilter = t.dataset.v; render(); }
     else if (a === 'mfilter') { mailFilter = t.dataset.v; render(); }
-    else if (a === 'mfiltro') { metodoFilter = t.dataset.v; render(); }
     else if (a === 'mes') {
       ym.m += Number(t.dataset.d);
       if (ym.m < 0) { ym.m = 11; ym.y--; } else if (ym.m > 11) { ym.m = 0; ym.y++; }
       render();
-    } else if (a === 'edit-saldos') {
-      var sal = getSaldos();
+    } else if (a === 'edit-saldo') {
       openSheet({
-        title: 'Saldos iniciales',
-        fields: [
-          { k: 'tarjeta', l: 'Saldo inicial Tarjeta (€)', t: 'num', req: 1 },
-          { k: 'efectivo', l: 'Saldo inicial Efectivo (€)', t: 'num', req: 1 }
-        ],
-        values: { tarjeta: sal.baseTarjeta, efectivo: sal.baseEfectivo },
-        onSave: function (v) {
-          put('ajustes', { id: 'saldo_tarjeta', valor: toNum(v.tarjeta) });
-          put('ajustes', { id: 'saldo_efectivo', valor: toNum(v.efectivo) });
-          toast('Saldos iniciales actualizados.');
-        }
+        title: 'Editar Mi dinero',
+        fields: [{ k: 'valor', l: 'Saldo total disponible (€)', t: 'num', req: 1 }],
+        values: { valor: getAjuste('saldo', 0) },
+        onSave: function (v) { put('ajustes', { id: 'saldo', valor: toNum(v.valor) }); toast('Saldo actualizado.'); }
       });
     } else if (a === 'edit-ahorro') {
       openSheet({
@@ -1285,7 +1369,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     } else if (a === 'mail-to-gasto') {
       var mg = byId('correos', id); if (!mg) return;
       var gr = parseNotif(mg.asunto + ' ' + mg.cuerpo);
-      openForm('gastos', null, { tipo: 'gasto', metodo: 'tarjeta', concepto: mg.asunto.slice(0, 35), importe: gr.importe || '', categoria: guessCat(mg.asunto + ' ' + mg.remitente) });
+      openForm('gastos', null, { tipo: 'gasto', concepto: mg.asunto.slice(0, 35), importe: gr.importe || '', categoria: guessCat(mg.asunto + ' ' + mg.remitente) });
     } else if (a === 'aportar') {
       var o = byId('objetivos', id); if (!o) return;
       openSheet({
@@ -1297,12 +1381,12 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     } else if (a === 'comprado') {
       var ob = byId('objetivos', id); if (!ob) return;
       put('cosas', { nombre: ob.nombre, categoria: ob.categoria, pagado: ob.precio, valor: ob.precio, fecha: todayStr(), notas: ob.notas || '' });
-      put('gastos', { tipo: 'gasto', metodo: 'tarjeta', concepto: ob.nombre, importe: ob.precio, categoria: ob.categoria, fecha: todayStr() });
+      put('gastos', { tipo: 'gasto', metodo: 'Tarjeta', concepto: ob.nombre, importe: ob.precio, categoria: ob.categoria, fecha: todayStr(), origen: 'manual' });
       put('objetivos', Object.assign({}, ob, { estado: 'comprado', compradoEn: todayStr(), ahorrado: Math.max(num(ob.ahorrado), num(ob.precio)) }));
       toast('Pasado a Mis cosas y Gastos.');
     } else if (a === 'cobrada') {
       var fx = byId('fijos', id); if (!fx) return;
-      put('gastos', { tipo: 'gasto', metodo: 'tarjeta', concepto: fx.nombre, importe: fx.importe, categoria: fx.categoria || 'Suscripciones', fecha: todayStr() });
+      put('gastos', { tipo: 'gasto', metodo: 'Tarjeta', concepto: fx.nombre, importe: fx.importe, categoria: fx.categoria || 'Suscripciones', fecha: todayStr(), origen: 'manual' });
       put('fijos', Object.assign({}, fx, { proximo: addMonths(fx.proximo || todayStr(), fx.periodo === 'anual' ? 12 : 1) }));
       toast('Cobro registrado en Gastos.');
     } else if (a === 'backup') {
@@ -1324,67 +1408,14 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     }
   });
 
-  function importeLibre(v) {
-    var t = String(v || '').replace(/[^\d.,-]/g, '');
-    var lc = t.lastIndexOf(','), ld = t.lastIndexOf('.');
-    if (lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
-    else if (lc >= 0) t = /,(\d{3})$/.test(t) && t.split(',').length > 2 ? t.replace(/,/g, '') : t.replace(',', '.');
-    else if (/\.(\d{3})$/.test(t)) t = t.replace(/\./g, '');
-    var n = Math.abs(parseFloat(t));
-    return isFinite(n) ? Math.round(n * 100) / 100 : null;
-  }
-  function dec(v) { try { return decodeURIComponent(String(v || '').replace(/\+/g, ' ')); } catch (e) { return String(v || ''); } }
-  function importarHash(h) {
-    var ap = String(h || '').match(/^ap=(.*)$/);
-    if (ap) {
-      var txt = dec(ap[1]), cut = txt.indexOf('|');
-      var impA = importeLibre(cut >= 0 ? txt.slice(0, cut) : txt);
-      var comA = (cut >= 0 ? txt.slice(cut + 1) : '').trim() || 'Pago con Apple Pay';
-      tab = 'gastos'; render();
-      openForm('gastos', null, { tipo: 'gasto', metodo: 'tarjeta', concepto: comA, importe: impA, categoria: guessCat(comA) });
-      try { history.replaceState(null, '', '#gastos'); } catch (e) {}
-      return true;
-    }
-    var ml = String(h || '').match(/^mail=(.*)$/);
-    if (ml) {
-      var parts = dec(ml[1]).split('|');
-      var rem = (parts[0] || '').trim(), asuM = (parts[1] || '').trim();
-      var cueM = parts.slice(2).join('|').replace(/\s+\n/g, '\n').trim().slice(0, 4000);
-      tab = 'correo'; render();
-      openForm('correos', null, { remitente: rem, asunto: asuM || '(Sin asunto)', cuerpo: cueM, categoria: guessMailCat(asuM + ' ' + cueM) });
-      try { history.replaceState(null, '', '#correo'); } catch (e) {}
-      return true;
-    }
-    var m = String(h || '').match(/^([gi])-(\d+)(?:x(\d{1,2}))?(?:-(.*))?$/);
-    if (m) {
-      var imp = parseFloat(m[2] + (m[3] ? '.' + m[3] : ''));
-      var com = decodeURIComponent(m[4] || '').replace(/-+/g, ' ').trim() || 'Pago con Apple Pay';
-      var tipo = m[1] === 'i' ? 'ingreso' : 'gasto';
-      tab = 'gastos'; render();
-      openForm('gastos', null, { tipo: tipo, metodo: 'tarjeta', concepto: com, importe: imp, categoria: tipo === 'gasto' ? guessCat(com) : 'Otros' });
-      try { location.hash = 'gastos'; } catch (e) {}
-      return true;
-    }
-    var mc = String(h || '').match(/^correo-(.+?)-(.*)$/);
-    if (mc) {
-      var asu = decodeURIComponent(mc[1]).replace(/-+/g, ' ').trim();
-      var cue = decodeURIComponent(mc[2]).replace(/-+/g, ' ').trim();
-      tab = 'correo'; render();
-      openForm('correos', null, { asunto: asu, cuerpo: cue, categoria: guessMailCat(asu + ' ' + cue) });
-      try { location.hash = 'correo'; } catch (e) {}
-      return true;
-    }
-    return false;
-  }
-
   function go(name) {
     tab = TABS.indexOf(name) >= 0 ? name : 'resumen';
     render(); window.scrollTo(0, 0);
     try { if (location.hash.slice(1) !== tab) location.hash = tab; } catch (e) {}
+    if (tab === 'gastos' || tab === 'resumen') syncMovimientos(true);
   }
   window.addEventListener('hashchange', function () {
     var h = location.hash.slice(1);
-    if (importarHash(h)) return;
     if (TABS.indexOf(h) >= 0 && h !== tab) { tab = h; render(); }
   });
 
@@ -1392,8 +1423,21 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   loadLocal();
   var h0 = ''; try { h0 = location.hash.slice(1); } catch (e) {}
   if (TABS.indexOf(h0) >= 0) tab = h0;
-  render();
-  if (/^([gi]-\d|correo-|ap=|mail=)/.test(h0)) setTimeout(function () { importarHash(h0); }, 50);
+
+  if (sb) {
+    sb.auth.getSession().then(async function (res) {
+      currentUser = (res.data && res.data.session) ? res.data.session.user : null;
+      if (currentUser) await syncMovimientos(true);
+      render();
+    });
+    sb.auth.onAuthStateChange(function (_event, session) {
+      currentUser = session ? session.user : null;
+      if (currentUser) syncMovimientos(true);
+      render();
+    });
+  } else {
+    render();
+  }
 })();
 </script>
 </body>
