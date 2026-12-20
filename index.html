@@ -85,6 +85,47 @@ a { color: var(--accent); text-decoration: none; font-weight: 500; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
+/* Portada / Splash */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: radial-gradient(circle at top right, #7C3AED 0%, #4C1D95 52%, #120926 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(28px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px));
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.cover.leaving { opacity: 0; transform: scale(1.03); pointer-events: none; }
+.cover-inner { max-width: 520px; width: 100%; margin: auto; }
+.cover-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.cover h1 {
+  font-family: var(--font-display); font-size: clamp(38px, 10vw, 54px);
+  line-height: 1.02; margin: 18px 0 12px; letter-spacing: -0.03em;
+}
+.cover p { margin: 0 0 26px; font-size: 16px; color: rgba(255,255,255,0.88); max-width: 40ch; }
+.cover-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
+.cover-pill {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 16px; padding: 12px;
+}
+.cover-pill strong { display: block; font-family: var(--font-display); font-size: 14px; }
+.cover-pill span { font-size: 12px; opacity: 0.8; }
+.cover-btn {
+  width: 100%; min-height: 54px; border-radius: 16px; border: 0;
+  background: #FFFFFF; color: #2E1065; font-family: var(--font-display);
+  font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+}
+.cover-foot { text-align: center; font-size: 12.5px; opacity: 0.72; }
+
 .app {
   max-width: 560px;
   margin: 0 auto;
@@ -94,14 +135,25 @@ a { color: var(--accent); text-decoration: none; font-weight: 500; }
 }
 header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 header.top h1 { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
-.head-right { display: flex; align-items: center; gap: 8px; }
-header.top span.date-lbl { color: var(--muted); font-size: 13px; text-align: right; text-transform: capitalize; }
+.head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+header.top span.date-lbl { color: var(--muted); font-size: 12.5px; text-align: right; text-transform: capitalize; }
 h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin: 22px 0 10px; letter-spacing: 0.01em; color: var(--fg); }
 .note { color: var(--muted); margin: 8px 0; font-size: 14px; }
 
+.icon-btn {
+  position: relative; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; width: 34px; height: 32px; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 14px;
+}
+.badge-dot {
+  position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px;
+  padding: 0 4px; border-radius: 999px; background: var(--warn); color: #fff;
+  font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+
 .auth-wrap {
   max-width: 420px;
-  margin: 48px auto 0;
+  margin: 36px auto 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -232,18 +284,32 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
 .r-amt.in { color: var(--ok); }
 .row-actions { padding: 0 14px 12px; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
 
+/* Agenda semanal */
+.week-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.week-bar strong { font-family: var(--font-display); font-size: 15.5px; }
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 14px; }
+.day-pill {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+  padding: 8px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.day-pill .d-name { font-size: 10.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.day-pill .d-num { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.day-pill .d-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); opacity: 0; }
+.day-pill.has-ev .d-dot { opacity: 1; }
+.day-pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.day-pill.active .d-name { color: rgba(255,255,255,0.85); }
+.day-pill.active .d-dot { background: #fff; opacity: 1; }
+.ev-time { font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--accent); }
+.item.done-ev { opacity: 0.65; }
+
+/* Centro de notificaciones */
+.notif-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
 .updates { padding: 2px 14px 10px; border-top: 1px dashed var(--line); margin-top: 2px; }
 .updates-list { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--accent-soft); display: flex; flex-direction: column; gap: 6px; }
 .updates-list li { font-size: 12.5px; position: relative; color: var(--fg); }
 .updates-list li::before {
-  content: "";
-  position: absolute;
-  left: -17px;
-  top: 5px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+  content: ""; position: absolute; left: -17px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
 }
 .updates-list li span.u-date { color: var(--muted); font-weight: 600; margin-right: 4px; }
 
@@ -251,13 +317,8 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
 .prog p { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 .chip {
-  font-size: 11.5px;
-  font-weight: 600;
-  border-radius: 999px;
-  padding: 2px 9px;
-  background: var(--surface2);
-  color: var(--muted);
-  white-space: nowrap;
+  font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 9px;
+  background: var(--surface2); color: var(--muted); white-space: nowrap;
 }
 .chip.ship { background: var(--info-soft); color: var(--info); }
 .chip.purple { background: var(--accent-soft); color: var(--accent); }
@@ -265,12 +326,8 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
 .chip.late { background: var(--warn-soft); color: var(--warn); }
 
 .planner {
-  background: var(--surface);
-  border: 1.5px solid var(--accent);
-  border-radius: 18px;
-  padding: 16px;
-  margin-bottom: 14px;
-  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.08);
+  background: var(--surface); border: 1.5px solid var(--accent); border-radius: 18px;
+  padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(109, 40, 217, 0.08);
 }
 .planner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .planner-head h3 { font-family: var(--font-display); font-size: 16px; margin: 0; color: var(--accent); display: flex; align-items: center; gap: 6px; }
@@ -282,14 +339,6 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
 .plan-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; padding: 8px 10px; background: var(--bg); border-radius: 10px; }
 .plan-step strong { font-weight: 600; }
 .plan-step .p-right { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.guide { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 0 0 14px; }
-.guide h3 { font-family: var(--font-display); font-size: 15px; margin: 0 0 8px; }
-.guide ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; }
-.guide li { margin-bottom: 6px; }
-.guide code { background: var(--accent-soft); border-radius: 6px; padding: 1px 5px; font-size: 12.5px; overflow-wrap: anywhere; }
-.guide .copyrow { display: flex; gap: 8px; margin: 6px 0 2px; }
-.guide .copyrow input { flex: 1; min-width: 0; font-size: 12.5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
-.guide .warnbox { margin-top: 10px; padding: 10px 12px; background: var(--warn-soft); border-radius: 12px; font-size: 12.5px; line-height: 1.45; }
 .advice { margin-top: 12px; padding: 10px 12px; background: var(--accent-soft); border-radius: 12px; font-size: 12.5px; color: var(--fg); line-height: 1.45; }
 
 .bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
@@ -306,7 +355,7 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
 .card .c-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 
 .seg { display: flex; gap: 6px; background: var(--surface2); padding: 4px; border-radius: 13px; margin-bottom: 12px; }
-.seg button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 9px 8px; font-weight: 600; font-size: 13.5px; color: var(--muted); min-height: 38px; }
+.seg button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 9px 8px; font-weight: 600; font-size: 13px; color: var(--muted); min-height: 38px; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -328,57 +377,30 @@ h2 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin
 .addrow { margin-bottom: 14px; }
 
 nav.tabs {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
 }
 nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
 .tab {
-  border: 0;
-  background: transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 5px 1px;
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 9.5px;
-  font-weight: 600;
-  min-height: 48px;
-  white-space: nowrap;
+  position: relative; border: 0; background: transparent; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; padding: 5px 1px; border-radius: 10px;
+  color: var(--muted); font-size: 9.5px; font-weight: 600; min-height: 48px; white-space: nowrap;
 }
 .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
 .tab[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
 
 #overlay { position: fixed; inset: 0; z-index: 40; background: rgba(15, 10, 30, 0.58); display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px); }
 .sheet {
-  background: var(--bg);
-  width: 100%;
-  max-width: 560px;
-  max-height: 90%;
-  overflow-y: auto;
-  border-radius: 22px 22px 0 0;
-  padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--bg); width: 100%; max-width: 560px; max-height: 90%; overflow-y: auto;
+  border-radius: 22px 22px 0 0; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
 .sheet h2 { margin: 0 0 14px; font-size: 18px; overflow-wrap: anywhere; }
 .fld { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
 .fld > span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .fld input, .fld select, .fld textarea {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 11px 12px;
-  font-size: 16px;
-  min-height: 44px;
-  width: 100%;
-  min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 11px 12px; font-size: 16px; min-height: 44px; width: 100%; min-width: 0;
 }
 .chk { display: flex; gap: 10px; align-items: center; margin: 4px 0 14px; min-height: 38px; font-size: 14px; }
 .chk input { width: 20px; height: 20px; accent-color: var(--accent); }
@@ -386,19 +408,9 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 .sheet-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .spacer { flex: 1; }
 #toast {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
-  background: var(--fg);
-  color: var(--bg);
-  border-radius: 12px;
-  padding: 10px 16px;
-  font-size: 13.5px;
-  font-weight: 500;
-  max-width: calc(100% - 32px);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 60; background: var(--fg); color: var(--bg); border-radius: 12px; padding: 10px 16px;
+  font-size: 13.5px; font-weight: 500; max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgba(0,0,0,0.2);
 }
 .foot { color: var(--muted); font-size: 12.5px; margin-top: 24px; text-align: center; }
 .num { font-variant-numeric: tabular-nums; }
@@ -406,11 +418,30 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 </head>
 <body>
 
+<section id="cover" class="cover" aria-label="Portada">
+  <div class="cover-inner">
+    <span class="cover-badge">Supabase · Cloud Sync</span>
+    <h1>Mis cuentas</h1>
+    <p>Dinero total, gastos, agenda semanal, pedidos y avisos en tiempo real desde cualquier dispositivo.</p>
+    <div class="cover-pills">
+      <div class="cover-pill"><strong>Saldo vivo</strong><span>Sincronizado</span></div>
+      <div class="cover-pill"><strong>Agenda</strong><span>Vista semanal</span></div>
+      <div class="cover-pill"><strong>Avisos</strong><span>Centro total</span></div>
+    </div>
+    <button type="button" class="cover-btn" id="cover-enter">Entrar a la app →</button>
+  </div>
+  <div class="cover-foot">Proyecto lbvkxgpdgzodalidcqlf</div>
+</section>
+
 <div class="app">
   <header class="top">
-    <h1>Mis cuentas</h1>
+    <button type="button" class="mini soft" id="btn-cover" title="Portada">Portada</button>
+    <h1 style="flex:1">Mis cuentas</h1>
     <div class="head-right">
       <span id="today" class="date-lbl num"></span>
+      <button type="button" class="icon-btn" id="btn-notif" aria-label="Notificaciones" hidden>
+        🔔<span class="badge-dot" id="notif-dot" hidden>0</span>
+      </button>
       <button type="button" class="mini soft" id="btn-sync" hidden>Sincronizar</button>
       <button type="button" class="mini soft" id="btn-logout" hidden>Salir</button>
     </div>
@@ -418,7 +449,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 
   <section id="auth-screen" class="auth-wrap" hidden>
     <h2>Inicia sesión</h2>
-    <p>Accede a tus movimientos, saldo, pedidos y objetivos sincronizados en Supabase.</p>
+    <p>Accede a tu saldo, gastos, agenda semanal y notificaciones sincronizadas.</p>
     <form id="auth-form" novalidate>
       <label class="fld">
         <span>Correo electrónico</span>
@@ -441,11 +472,11 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     <button class="tab" data-tab="resumen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Resumen
     </button>
+    <button class="tab" data-tab="agenda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h8"/></svg>Agenda
+    </button>
     <button class="tab" data-tab="pedidos">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Pedidos
-    </button>
-    <button class="tab" data-tab="correo">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Correo
     </button>
     <button class="tab" data-tab="cosas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L3 6l2 4 3-1v11h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>Cosas
@@ -488,16 +519,16 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     : null;
 
   var currentUser = null;
-  var STORE_KEY = 'mis-cuentas-v3';
-  var TABS = ['resumen', 'pedidos', 'correo', 'cosas', 'gastos', 'objetivos', 'fijos', 'conectar'];
-  var COLS = ['pedidos', 'correos', 'cosas', 'gastos', 'objetivos', 'fijos', 'ajustes'];
-  var STATE_COLS = ['ajustes', 'pedidos', 'correos', 'cosas', 'objetivos', 'fijos'];
+  var STORE_KEY = 'mis-cuentas-v4';
+  var TABS = ['resumen', 'agenda', 'pedidos', 'cosas', 'gastos', 'objetivos', 'fijos', 'notificaciones'];
+  var COLS = ['pedidos', 'correos', 'cosas', 'gastos', 'objetivos', 'fijos', 'ajustes', 'agenda', 'notificaciones'];
+  var STATE_COLS = ['ajustes', 'pedidos', 'correos', 'cosas', 'objetivos', 'fijos', 'agenda', 'notificaciones'];
 
   var COSA_CATS = ['Ropa', 'Electrónica', 'Moto', 'Música y DJ', 'Deporte', 'Accesorios', 'Casa', 'Otros'];
   var GASTO_CATS = ['Supermercado', 'Comida y ocio', 'Ropa', 'Electrónica', 'Moto', 'Transporte', 'Música y DJ', 'Deporte', 'Casa', 'Salud', 'Suscripciones', 'Otros'];
-  var MAIL_CATS = ['Pedidos y envíos', 'Facturas y recibos', 'Suscripciones', 'Trabajo/Estudios', 'Otros'];
   var PEDIDO_ESTADOS = ['Pedido hecho', 'En preparación', 'Enviado', 'En reparto', 'Entregado'];
   var TRANSPORTISTAS = ['Correos', 'SEUR', 'DHL', 'MRW', 'Amazon', 'GLS', 'UPS', 'InPost', 'Otro'];
+  var AGENDA_CATS = ['Sesión / DJ', 'Estudios', 'Entreno', 'Personal', 'Pago / Trámite'];
 
   var PRIO = { alta: 0, media: 1, baja: 2 };
   var PRIOLABEL = { alta: 'Prioridad alta', media: 'Prioridad media', baja: 'Prioridad baja' };
@@ -505,10 +536,14 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var S = {};
   COLS.forEach(function (c) { S[c] = []; });
 
-  var tab = 'resumen', seg = 'camino', segO = 'buscando', catFilter = 'Todas', mailFilter = 'Todas';
+  var tab = 'resumen', seg = 'camino', segO = 'buscando', catFilter = 'Todas', notifFilter = 'Todas';
   var nowD = new Date();
   var ym = { y: nowD.getFullYear(), m: nowD.getMonth() };
+  var weekOffset = 0;
+  var selectedDay = null;
   var syncTimer = null;
+  var lastStateUpdatedAt = null;
+  var knownMovIds = {};
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -528,6 +563,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   function sum(arr, k) { return arr.reduce(function (a, x) { return a + num(x[k]); }, 0); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function parseD(s) { var p = String(s || todayStr()).split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); }
+  function toDateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function fmtD(s) { return s ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(parseD(s)) : ''; }
   function daysUntil(s) { return Math.round((parseD(s) - parseD(todayStr())) / 86400000); }
   function addMonths(s, n) {
@@ -535,7 +571,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     d.setDate(1); d.setMonth(d.getMonth() + n);
     var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     d.setDate(Math.min(day, last));
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return toDateStr(d);
   }
   function monthLabel(y, m) {
     var t = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(y, m, 1));
@@ -545,9 +581,29 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   function nowKey() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
+  function getWeekDays(offset) {
+    var base = parseD(todayStr());
+    var dow = (base.getDay() + 6) % 7; // 0 = lunes
+    var monday = new Date(base);
+    monday.setDate(base.getDate() - dow + (offset * 7));
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      days.push({
+        iso: toDateStr(d),
+        name: new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(d).replace('.', ''),
+        num: d.getDate()
+      });
+    }
+    return days;
+  }
+
   function seedData() {
     S.ajustes = [
       { id: 'saldo', valor: 0 },
+      { id: 'saldo_efectivo', valor: 0 },
+      { id: 'saldo_tarjeta', valor: 0 },
       { id: 'presupuesto', limite: 0 },
       { id: 'ahorro_mes', valor: 0 }
     ];
@@ -557,6 +613,8 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     S.gastos = [];
     S.objetivos = [];
     S.fijos = [];
+    S.agenda = [];
+    S.notificaciones = [];
   }
 
   function buildEstadoPayload() {
@@ -570,21 +628,56 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     STATE_COLS.forEach(function (c) {
       if (Array.isArray(d[c])) S[c] = d[c];
     });
+    ['saldo', 'saldo_efectivo', 'saldo_tarjeta'].forEach(function (k) {
+      if (!S.ajustes.some(function (a) { return a && a.id === k; })) S.ajustes.push({ id: k, valor: 0 });
+    });
+  }
+
+  function pushNotif(titulo, detalle, tipo, skipSync) {
+    var item = {
+      id: uid(),
+      titulo: titulo,
+      detalle: detalle || '',
+      tipo: tipo || 'sistema',
+      fecha: new Date().toISOString(),
+      leida: false
+    };
+    S.notificaciones.unshift(item);
+    if (S.notificaciones.length > 120) S.notificaciones = S.notificaciones.slice(0, 120);
+    updateNotifBadge();
+    if (!skipSync) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+      scheduleEstadoSync();
+    }
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try { new Notification(titulo, { body: detalle || '' }); } catch (e) {}
+    }
+  }
+
+  function updateNotifBadge() {
+    var unread = S.notificaciones.filter(function (n) { return !n.leida; }).length;
+    var dot = $('#notif-dot');
+    if (dot) {
+      dot.textContent = unread > 99 ? '99+' : String(unread);
+      dot.hidden = unread === 0;
+    }
   }
 
   async function saveEstadoRemote() {
     if (!sb || !currentUser) return;
+    var nowIso = new Date().toISOString();
     var res = await sb.from('app_estado').upsert({
       user_id: currentUser.id,
       datos: buildEstadoPayload(),
-      updated_at: new Date().toISOString()
+      updated_at: nowIso
     }, { onConflict: 'user_id' });
     if (res.error) toast('Error al guardar estado: ' + res.error.message);
+    else lastStateUpdatedAt = nowIso;
   }
 
   function scheduleEstadoSync() {
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(saveEstadoRemote, 400);
+    syncTimer = setTimeout(saveEstadoRemote, 350);
   }
 
   function persist() {
@@ -605,6 +698,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     } catch (e) {
       seedData();
     }
+    updateNotifBadge();
   }
 
   function mapRowFromDb(row) {
@@ -637,8 +731,21 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         return;
       }
       var remote = (res.data || []).map(mapRowFromDb);
+      var hadKnown = Object.keys(knownMovIds).length > 0;
+      var newOnes = [];
+      remote.forEach(function (r) {
+        var k = String(r.db_id || r.id);
+        if (hadKnown && !knownMovIds[k]) newOnes.push(r);
+        knownMovIds[k] = true;
+      });
       var localOnly = S.gastos.filter(function (g) { return !g.db_id && g._pendingSync; });
       S.gastos = remote.concat(localOnly);
+      if (newOnes.length) {
+        newOnes.forEach(function (n) {
+          var sign = n.tipo === 'ingreso' ? '+' : '-';
+          pushNotif('Nuevo movimiento', n.concepto + ' · ' + sign + money(n.importe) + ' (' + (n.origen || 'sync') + ')', 'movimiento', true);
+        });
+      }
       try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
       render();
       if (!silent) toast('Movimientos sincronizados.');
@@ -653,7 +760,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     try {
       var res = await sb
         .from('app_estado')
-        .select('datos')
+        .select('datos, updated_at')
         .eq('user_id', currentUser.id)
         .maybeSingle();
       if (res.error) {
@@ -661,11 +768,17 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         return;
       }
       if (res.data && res.data.datos) {
-        applyEstadoPayload(res.data.datos);
-        try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+        var remoteTime = res.data.updated_at ? Date.parse(res.data.updated_at) : 0;
+        var localTime = lastStateUpdatedAt ? Date.parse(lastStateUpdatedAt) : 0;
+        if (!localTime || remoteTime >= localTime) {
+          applyEstadoPayload(res.data.datos);
+          lastStateUpdatedAt = res.data.updated_at || new Date().toISOString();
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+        }
       } else {
         await saveEstadoRemote();
       }
+      updateNotifBadge();
       render();
       if (!silent) toast('Todo sincronizado.');
     } catch (e) {
@@ -698,6 +811,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     }
     if (res.data) {
       var mapped = mapRowFromDb(res.data);
+      knownMovIds[String(mapped.db_id || mapped.id)] = true;
       var idx = S.gastos.findIndex(function (x) { return x.id === item.id || (x.db_id && x.db_id === mapped.db_id); });
       if (idx >= 0) S.gastos[idx] = mapped;
       try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
@@ -721,16 +835,32 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     }
     var i = S[col].findIndex(function (x) { return x.id === id; });
     if (i >= 0) S[col][i] = full; else S[col].push(full);
+    if (col !== 'notificaciones') {
+      if (col === 'ajustes' && id === 'saldo') {
+        pushNotif('Dinero total actualizado', 'Nuevo saldo: ' + money(full.valor), 'saldo', true);
+      } else if (col === 'agenda') {
+        pushNotif(i >= 0 ? 'Evento actualizado' : 'Nuevo evento en agenda', full.titulo + ' · ' + fmtD(full.fecha) + (full.hora ? ' ' + full.hora : ''), 'agenda', true);
+      } else if (col === 'pedidos') {
+        pushNotif(i >= 0 ? 'Pedido actualizado' : 'Nuevo pedido', full.nombre + ' · ' + (full.estado || ''), 'pedido', true);
+      } else if (col === 'gastos') {
+        pushNotif(i >= 0 ? 'Movimiento editado' : 'Movimiento guardado', full.concepto + ' · ' + money(full.importe), 'movimiento', true);
+      }
+    }
     persist(); render();
     if (col === 'gastos') upsertMovimientoDb(full);
     return id;
   }
+
   function remove(col, id) {
     var existing = byId(col, id);
     S[col] = S[col].filter(function (x) { return x.id !== id; });
+    if (col !== 'notificaciones' && existing) {
+      pushNotif('Elemento eliminado', (existing.nombre || existing.titulo || existing.concepto || col) + ' borrado.', 'sistema', true);
+    }
     persist(); render();
     if (col === 'gastos') deleteMovimientoDb(existing);
   }
+
   function byId(col, id) { return S[col].find(function (x) { return x.id === id; }); }
   function getAjuste(id, def) {
     var a = S.ajustes.find(function (x) { return x.id === id; });
@@ -757,14 +887,6 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     }
     return 'Otros';
   }
-  function guessMailCat(text) {
-    var t = String(text || '').toLowerCase();
-    if (/(pedido|env[ií]o|reparto|seguimiento|tracking|paquete|seur|correos|dhl|mrw|gls|ups|entregado|almac[eé]n)/i.test(t)) return 'Pedidos y envíos';
-    if (/(suscripci[oó]n|renovaci[oó]n|spotify|netflix|hbo|disney|icloud|prime|cuota mensual)/i.test(t)) return 'Suscripciones';
-    if (/(factura|recibo|pago|cobro|importe|€|eur|ticket|compra realizada)/i.test(t)) return 'Facturas y recibos';
-    if (/(universidad|campus|clase|trabajo|reuni[oó]n|n[oó]mina|contrato|proyecto|entrega|examen)/i.test(t)) return 'Trabajo/Estudios';
-    return 'Otros';
-  }
   function parseNotif(raw) {
     var t = String(raw || '').replace(/\s+/g, ' ').trim();
     var m = t.match(/(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?\s*(?:€|eur|euros)/i) || t.match(/(?:€|eur)\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?/i);
@@ -789,8 +911,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       transportista: tr,
       tracking: trk ? trk[1] : '',
       estado: estado,
-      tienda: tiendaM ? tiendaM[1].trim() : '',
-      resumen: t.replace(/\s+/g, ' ').slice(0, 110)
+      tienda: tiendaM ? tiendaM[1].trim() : ''
     };
   }
 
@@ -842,23 +963,10 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     }
     return h + '</li>';
   }
-  function mailRow(m) {
-    var cls = m.categoria === 'Pedidos y envíos' ? 'ship' : m.categoria === 'Suscripciones' ? 'purple' : m.categoria === 'Facturas y recibos' ? 'late' : '';
-    var h = '<li class="item' + (m.leido ? '' : ' unread') + '"><button class="row" data-act="edit" data-col="correos" data-id="' + esc(m.id) + '">' +
-      '<span class="r-main"><span class="r-title">' + esc(m.asunto) + '</span>' +
-      '<span class="r-meta">' + esc(m.remitente || 'Sin remitente') + ' · ' + esc(fmtD(m.fecha)) + '</span>' +
-      (m.cuerpo ? '<span class="r-body">' + esc(m.cuerpo) + '</span>' : '') + '</span>' +
-      '<span class="r-side"><span class="chip ' + cls + '">' + esc(m.categoria || 'Otros') + '</span></span></button>' +
-      '<div class="row-actions">' +
-      '<button class="mini soft" data-act="toggle-leido" data-id="' + esc(m.id) + '">' + (m.leido ? 'Marcar no leído' : 'Marcar leído') + '</button>';
-    if (m.categoria === 'Pedidos y envíos') h += '<button class="mini" data-act="mail-to-pedido" data-id="' + esc(m.id) + '">Crear Pedido</button>';
-    if (m.categoria === 'Facturas y recibos' || m.categoria === 'Suscripciones') h += '<button class="mini" data-act="mail-to-gasto" data-id="' + esc(m.id) + '">Crear Gasto</button>';
-    return h + '</div></li>';
-  }
   function emptyHTML(text) { return '<div class="empty"><p>' + esc(text) + '</p></div>'; }
 
   function renderPlanner() {
-    var saldo = getAjuste('saldo', 0);
+    var saldo = getAjuste('saldo_efectivo', 0) + getAjuste('saldo_tarjeta', 0) || getAjuste('saldo', 0);
     var pend = S.objetivos.filter(function (o) { return o.estado !== 'comprado'; });
     if (!pend.length) return '';
 
@@ -871,9 +979,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     var ordered = pend.slice().sort(function (a, b) {
       var pa = PRIO[a.prioridad || 'media'], pb = PRIO[b.prioridad || 'media'];
       if (pa !== pb) return pa - pb;
-      var fa = Math.max(0, num(a.precio) - num(a.ahorrado));
-      var fb = Math.max(0, num(b.precio) - num(b.ahorrado));
-      return fa - fb;
+      return Math.max(0, num(a.precio) - num(a.ahorrado)) - Math.max(0, num(b.precio) - num(b.ahorrado));
     });
 
     var totalFalta = ordered.reduce(function (a, o) { return a + Math.max(0, num(o.precio) - num(o.ahorrado)); }, 0);
@@ -891,19 +997,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         '<div class="p-right"><strong>' + (falta === 0 ? '¡Listo!' : fmtD(fecha)) + '</strong><br>Faltan ' + money(falta) + '</div></li>';
     }).join('');
 
-    var alta = ordered.filter(function (o) { return o.prioridad === 'alta'; });
-    var baja = ordered.filter(function (o) { return o.prioridad === 'baja'; });
-    var sumAlta = alta.reduce(function (a, o) { return a + Math.max(0, num(o.precio) - num(o.ahorrado)); }, 0);
-    var sumBaja = baja.reduce(function (a, o) { return a + Math.max(0, num(o.precio) - num(o.ahorrado)); }, 0);
-    var topCat = byCat(soloGastos(mv), 'importe')[0];
-    var consejo = '';
-    if (baja.length && sumBaja > sumAlta && alta.length) {
-      consejo = '💡 Tus objetivos de <b>prioridad baja</b> suman ' + money(sumBaja) + ', más que los de prioridad alta. Prioriza primero los de alta para no retrasarlos.';
-    } else if (topCat && topCat[1] > 0) {
-      consejo = '💡 Si reduces un 20% tu gasto en <b>' + esc(topCat[0]) + '</b> (' + money(topCat[1] * 0.2) + '/mes), llegarás a todos tus objetivos bastante antes.';
-    } else {
-      consejo = '💡 Con ' + money(ahorroMes) + ' al mes conseguirás todos tus objetivos en aproximadamente <b>' + mesesTotales + (mesesTotales === 1 ? ' mes' : ' meses') + '</b>.';
-    }
+    var consejo = '💡 Con ' + money(ahorroMes) + ' al mes conseguirás todos tus objetivos en aproximadamente <b>' + mesesTotales + (mesesTotales === 1 ? ' mes' : ' meses') + '</b>.';
 
     return '<section class="planner">' +
       '<div class="planner-head"><h3>✨ Planificador inteligente</h3><button class="mini soft" data-act="edit-ahorro">Ajustar ahorro</button></div>' +
@@ -919,35 +1013,105 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var views = {
     resumen: function () {
       var k = nowKey(), mv = movs(k), g = soloGastos(mv), gastado = sum(g, 'importe');
-      var saldo = getAjuste('saldo', 0), lim = getAjuste('presupuesto', 0);
+      var efectivo = getAjuste('saldo_efectivo', 0);
+      var tarjeta = getAjuste('saldo_tarjeta', 0);
+      var saldoGuardado = getAjuste('saldo', null);
+      var saldo = (efectivo !== 0 || tarjeta !== 0 || saldoGuardado == null) ? (efectivo + tarjeta) : saldoGuardado;
+      var lim = getAjuste('presupuesto', 0);
       var camino = S.pedidos.filter(function (p) { return p.estado !== 'Entregado'; });
-      var noLeidos = S.correos.filter(function (c) { return !c.leido; }).length;
+      var noLeidas = S.notificaciones.filter(function (n) { return !n.leida; }).length;
       var valorCosas = S.cosas.reduce(function (a, c) { return a + valorCosa(c); }, 0);
-      var pendObj = S.objetivos.filter(function (o) { return o.estado !== 'comprado'; }).length;
+      var eventosHoy = S.agenda.filter(function (ev) { return ev.fecha === todayStr() && !ev.hecho; }).length;
 
       var sub = 'Gastado este mes: ' + money(gastado) + (lim ? ' · ' + (lim - gastado >= 0 ? 'quedan ' + money(lim - gastado) : 'te has pasado ' + money(gastado - lim)) : '');
       var h = '<button class="hero" data-act="edit-saldo">' +
-        '<div class="hero-top"><p class="eyebrow">Mi dinero</p><span class="edit-pill">✎ Editar</span></div>' +
+        '<div class="hero-top"><p class="eyebrow">Dinero total</p><span class="edit-pill">✎ Editar</span></div>' +
         '<p class="big">' + money(saldo) + '</p>' +
         '<p class="sub">' + esc(sub) + '</p></button>' +
         '<div class="quick">' +
+        '<button class="tile" data-act="edit-saldo"><p class="t-l">💵 Efectivo</p><p class="t-v">' + money(efectivo) + '</p><p class="t-s">toca para editar</p></button>' +
+        '<button class="tile" data-act="edit-saldo"><p class="t-l">💳 Tarjeta</p><p class="t-v">' + money(tarjeta) + '</p><p class="t-s">toca para editar</p></button>' +
+        '</div>' +
+        '<div class="quick">' +
         '<button class="btn primary" data-act="add" data-col="gastos">+ Gasto</button>' +
+        '<button class="btn" data-act="add" data-col="agenda">+ Evento</button>' +
         '<button class="btn" data-act="add" data-col="pedidos">+ Pedido</button>' +
-        '<button class="btn" data-act="add" data-col="correos">+ Correo</button>' +
         '<button class="btn" data-act="add" data-col="objetivos">+ Objetivo</button>' +
         '</div>' +
         '<div class="tiles">' +
-        '<button class="tile" data-tab="pedidos"><p class="t-l">Pedidos en camino</p><p class="t-v">' + camino.length + '</p><p class="t-s">en seguimiento</p></button>' +
-        '<button class="tile" data-tab="correo"><p class="t-l">Correos sin leer</p><p class="t-v">' + noLeidos + '</p><p class="t-s">de ' + S.correos.length + ' guardados</p></button>' +
+        '<button class="tile" data-tab="agenda"><p class="t-l">Agenda hoy</p><p class="t-v">' + eventosHoy + '</p><p class="t-s">pendientes</p></button>' +
+        '<button class="tile" data-tab="notificaciones"><p class="t-l">Notificaciones</p><p class="t-v">' + noLeidas + '</p><p class="t-s">sin leer</p></button>' +
         '<button class="tile" data-tab="cosas"><p class="t-l">Valor de Mis cosas</p><p class="t-v">' + money(valorCosas) + '</p><p class="t-s">' + S.cosas.length + ' artículos</p></button>' +
-        '<button class="tile" data-tab="objetivos"><p class="t-l">Objetivos</p><p class="t-v">' + pendObj + '</p><p class="t-s">por comprar</p></button>' +
+        '<button class="tile" data-tab="pedidos"><p class="t-l">Pedidos en camino</p><p class="t-v">' + camino.length + '</p><p class="t-s">en seguimiento</p></button>' +
         '</div>';
 
       h += '<h2>Gasto por categoría</h2>' + (g.length ? barsHTML(g, 'importe') : '<p class="note">Aún no hay gastos este mes.</p>');
       h += '<h2>Próximas llegadas</h2>' + (camino.length ? '<ul class="list">' + camino.slice(0, 3).map(function (p) { return pedidoRow(p, false); }).join('') + '</ul>' : '<p class="note">No tienes pedidos pendientes.</p>');
-      h += '<div class="addrow"><button class="btn soft block" data-tab="conectar">🔗 Conectar Apple Pay y correo</button></div>';
-      h += '<p class="foot">Todo sincronizado con Supabase (movimientos + app_estado).</p>' +
+      h += '<p class="foot">Todo sincronizado en Supabase (movimientos + app_estado).</p>' +
         '<p class="foot"><button class="mini soft" data-act="backup">Copia de seguridad (JSON)</button></p>';
+      return h;
+    },
+
+    agenda: function () {
+      var days = getWeekDays(weekOffset);
+      if (!selectedDay || !days.some(function (d) { return d.iso === selectedDay; })) {
+        selectedDay = days.some(function (d) { return d.iso === todayStr(); }) ? todayStr() : days[0].iso;
+      }
+      var label = fmtD(days[0].iso) + ' – ' + fmtD(days[6].iso);
+      var h = '<div class="week-bar">' +
+        '<button class="mini soft" data-act="week" data-d="-1">‹ Sem</button>' +
+        '<strong>' + esc(label) + '</strong>' +
+        '<button class="mini soft" data-act="week" data-d="1">Sem ›</button></div>';
+
+      h += '<div class="week-grid">' + days.map(function (d) {
+        var hasEv = S.agenda.some(function (ev) { return ev.fecha === d.iso; });
+        var act = d.iso === selectedDay;
+        return '<button class="day-pill' + (hasEv ? ' has-ev' : '') + (act ? ' active' : '') + '" data-act="pick-day" data-v="' + esc(d.iso) + '">' +
+          '<span class="d-name">' + esc(d.name) + '</span>' +
+          '<span class="d-num">' + d.num + '</span>' +
+          '<span class="d-dot"></span></button>';
+      }).join('') + '</div>';
+
+      h += '<div class="addrow"><button class="btn primary block" data-act="add" data-col="agenda" data-fecha="' + esc(selectedDay) + '">+ Añadir evento el ' + esc(fmtD(selectedDay)) + '</button></div>';
+
+      var dayEvs = S.agenda
+        .filter(function (ev) { return ev.fecha === selectedDay; })
+        .sort(function (a, b) { return String(a.hora || '99:99').localeCompare(String(b.hora || '99:99')); });
+
+      h += dayEvs.length ? '<ul class="list">' + dayEvs.map(function (ev) {
+        return '<li class="item' + (ev.hecho ? ' done-ev' : '') + '">' +
+          '<button class="row" data-act="edit" data-col="agenda" data-id="' + esc(ev.id) + '">' +
+          '<span class="r-main"><span class="r-title">' + esc(ev.titulo) + '</span>' +
+          '<span class="r-meta">' + esc((ev.categoria || 'Personal') + (ev.notas ? ' · ' + ev.notas : '')) + '</span></span>' +
+          '<span class="r-side"><span class="ev-time">' + esc(ev.hora || 'Todo el día') + '</span>' +
+          '<span class="chip ' + (ev.hecho ? 'done' : 'purple') + '">' + (ev.hecho ? 'Hecho' : 'Pendiente') + '</span></span></button>' +
+          '<div class="row-actions"><button class="mini" data-act="toggle-ev" data-id="' + esc(ev.id) + '">' + (ev.hecho ? 'Reabrir' : 'Marcar hecho') + '</button></div></li>';
+      }).join('') + '</ul>' : emptyHTML('No hay eventos en este día.');
+      return h;
+    },
+
+    notificaciones: function () {
+      var cats = ['Todas', 'movimiento', 'saldo', 'agenda', 'pedido', 'sistema'];
+      var list = S.notificaciones.filter(function (n) {
+        return notifFilter === 'Todas' || n.tipo === notifFilter;
+      });
+      var h = '<div class="notif-toolbar">' +
+        '<button class="mini fill" data-act="notif-all-read">Marcar todo leído</button>' +
+        '<button class="mini soft" data-act="notif-perm">Activar avisos móvil</button>' +
+        '<button class="mini soft" data-act="notif-clear">Limpiar</button></div>';
+      h += '<div class="chips">' + cats.map(function (c) {
+        return '<button data-act="nfilter" data-v="' + esc(c) + '" aria-pressed="' + (c === notifFilter) + '">' + esc(c) + '</button>';
+      }).join('') + '</div>';
+      h += list.length ? '<ul class="list">' + list.map(function (n) {
+        var dt = n.fecha ? new Date(n.fecha) : new Date();
+        var hora = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+        return '<li class="item' + (n.leida ? '' : ' unread') + '">' +
+          '<div class="row"><span class="r-main"><span class="r-title">' + esc(n.titulo) + '</span>' +
+          (n.detalle ? '<span class="r-meta">' + esc(n.detalle) + '</span>' : '') +
+          '<span class="r-meta">' + esc(fmtD(toDateStr(dt)) + ' · ' + hora) + '</span></span>' +
+          '<span class="r-side"><span class="chip">' + esc(n.tipo || 'sistema') + '</span></span></div>' +
+          '<div class="row-actions"><button class="mini soft" data-act="notif-read" data-id="' + esc(n.id) + '">' + (n.leida ? 'No leída' : 'Leída') + '</button></div></li>';
+      }).join('') + '</ul>' : emptyHTML('Sin notificaciones en este filtro.');
       return h;
     },
 
@@ -966,48 +1130,25 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       return h;
     },
 
-    correo: function () {
-      var filters = ['Todas', 'No leídos'].concat(MAIL_CATS);
-      var list = S.correos.filter(function (m) {
-        if (mailFilter === 'Todas') return true;
-        if (mailFilter === 'No leídos') return !m.leido;
-        return m.categoria === mailFilter;
-      }).sort(function (a, b) { return (b.fecha || '') < (a.fecha || '') ? -1 : 1; });
-
-      var h = '<div class="chips">' + filters.map(function (c) {
-        return '<button data-act="mfilter" data-v="' + esc(c) + '" aria-pressed="' + (c === mailFilter) + '">' + esc(c) + '</button>';
-      }).join('') + '</div>';
-      h += '<div class="addrow"><button class="btn primary block" data-act="add" data-col="correos">+ Añadir / Pegar correo</button></div>';
-      h += list.length ? '<ul class="list">' + list.map(mailRow).join('') + '</ul>'
-        : emptyHTML('No hay correos en esta categoría.');
-      return h;
-    },
-
     cosas: function () {
       var listAll = S.cosas;
       var valTot = listAll.reduce(function (a, c) { return a + valorCosa(c); }, 0);
       var pagTot = sum(listAll, 'pagado');
-
       var h = '<div class="summary"><div><p class="k">Valor actual</p><p class="v">' + money(valTot) + '</p></div>' +
         '<div><p class="k">Total pagado</p><p class="v">' + money(pagTot) + '</p></div></div>';
-
       h += '<div class="cat-grid">' + COSA_CATS.map(function (cat) {
         var items = listAll.filter(function (x) { return x.categoria === cat; });
         var v = items.reduce(function (a, c) { return a + valorCosa(c); }, 0);
         return '<button class="cat-card' + (catFilter === cat ? ' active' : '') + '" data-act="cat" data-v="' + esc(cat) + '">' +
-          '<span class="cc-name">' + esc(cat) + '</span>' +
-          '<span class="cc-val">' + money(v) + '</span>' +
+          '<span class="cc-name">' + esc(cat) + '</span><span class="cc-val">' + money(v) + '</span>' +
           '<span class="cc-cnt">' + (items.length === 1 ? '1 cosa' : items.length + ' cosas') + '</span></button>';
       }).join('') + '</div>';
-
       var chips = ['Todas'].concat(COSA_CATS);
       h += '<div class="chips">' + chips.map(function (c) {
         return '<button data-act="cat" data-v="' + esc(c) + '" aria-pressed="' + (c === catFilter) + '">' + esc(c) + '</button>';
       }).join('') + '</div>';
-
       var list = listAll.filter(function (c) { return catFilter === 'Todas' || c.categoria === catFilter; })
         .sort(function (a, b) { return valorCosa(b) - valorCosa(a); });
-
       h += '<div class="addrow"><button class="btn primary block" data-act="add" data-col="cosas">+ Añadir cosa</button></div>';
       h += list.length ? '<ul class="list">' + list.map(function (c) {
         var meta = [c.categoria, c.fecha ? fmtD(c.fecha) : '', c.notas].filter(Boolean).join(' · ');
@@ -1053,7 +1194,6 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       });
       var hechos = S.objetivos.filter(function (o) { return o.estado === 'comprado'; });
       var list = segO === 'buscando' ? pend : hechos;
-
       var h = renderPlanner();
       h += '<div class="seg">' +
         '<button data-act="segO" data-v="buscando" aria-pressed="' + (segO === 'buscando') + '">Por comprar (' + pend.length + ')</button>' +
@@ -1090,27 +1230,15 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     }
   };
 
-  views.conectar = function () {
-    var base = location.origin + location.pathname;
-    var urlAP = base + '#ap=';
-    var urlMail = base + '#mail=';
-    var copy = function (id, val) {
-      return '<div class="copyrow"><input id="' + id + '" readonly value="' + esc(val) + '"><button class="mini soft" data-act="copiar" data-id="' + id + '">Copiar</button></div>';
-    };
-    var h = '<div class="addrow"><button class="btn soft" data-tab="resumen">‹ Volver</button></div>';
-    h += '<p class="note">Tu atajo de Apple Pay y Google Apps Script ya escriben directo en Supabase; pulsa <b>Sincronizar</b> arriba para traer lo último.</p>';
-    h += '<section class="guide"><h3>💳 Atajo rápido (opcional)</h3><ol>' + copy('u-ap', urlAP) + '</ol></section>';
-    h += '<section class="guide"><h3>✉️ Enlace correo (opcional)</h3><ol>' + copy('u-mail', urlMail) + '</ol></section>';
-    return h;
-  };
-
   function render() {
+    updateNotifBadge();
     if (!currentUser) {
       $('#auth-screen').hidden = false;
       $('#main').hidden = true;
       $('nav.tabs').hidden = true;
       $('#btn-sync').hidden = true;
       $('#btn-logout').hidden = true;
+      $('#btn-notif').hidden = true;
       return;
     }
     $('#auth-screen').hidden = true;
@@ -1118,6 +1246,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     $('nav.tabs').hidden = false;
     $('#btn-sync').hidden = false;
     $('#btn-logout').hidden = false;
+    $('#btn-notif').hidden = false;
     $('#main').innerHTML = views[tab]();
     document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'); });
   }
@@ -1128,6 +1257,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     if (f.t === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '"' + (val ? ' checked' : '') + '><span>' + esc(f.l) + '</span></label>';
     if (f.t === 'sel') ctrl = '<select id="' + id + '">' + f.opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
     else if (f.t === 'date') ctrl = '<input id="' + id + '" type="date" value="' + esc(val || '') + '">';
+    else if (f.t === 'time') ctrl = '<input id="' + id + '" type="time" value="' + esc(val || '') + '">';
     else if (f.t === 'num') ctrl = '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(val == null || val === '' ? '' : String(val).replace('.', ',')) + '" placeholder="0,00">';
     else if (f.t === 'area') ctrl = '<textarea id="' + id + '" rows="' + (f.rows || 3) + '" placeholder="' + esc(f.ph || '') + '">' + esc(val || '') + '</textarea>';
     else ctrl = '<input id="' + id + '" type="text" autocomplete="off" value="' + esc(val || '') + '" placeholder="' + esc(f.ph || '') + '">';
@@ -1148,14 +1278,34 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     var item = id ? byId(col, id) : null;
     var isNew = !item; item = item || {};
     var p = pre || {};
-    if (col === 'pedidos') {
+    if (col === 'agenda') {
+      openSheet({
+        title: isNew ? 'Nuevo evento' : 'Editar evento',
+        fields: [
+          { k: 'titulo', l: 'Título', t: 'text', req: 1, ph: 'Ej. Sesión DJ 145 BPM' },
+          { k: 'fecha', l: 'Fecha', t: 'date', req: 1 },
+          { k: 'hora', l: 'Hora', t: 'time' },
+          { k: 'categoria', l: 'Categoría', t: 'sel', opts: AGENDA_CATS.map(function (x) { return [x, x]; }) },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 },
+          { k: 'hecho', l: 'Completado', t: 'check' }
+        ],
+        values: Object.assign({ titulo: item.titulo, fecha: item.fecha || selectedDay || todayStr(), hora: item.hora || '', categoria: item.categoria || 'Personal', notas: item.notas || '', hecho: !!item.hecho }, p),
+        onSave: function (v) {
+          put('agenda', Object.assign({}, item, {
+            titulo: v.titulo.trim(), fecha: v.fecha, hora: v.hora,
+            categoria: v.categoria, notas: v.notas.trim(), hecho: v.hecho
+          }));
+        },
+        onDelete: isNew ? null : function () { remove('agenda', item.id); }
+      });
+    } else if (col === 'pedidos') {
       openSheet({
         title: isNew ? 'Nuevo pedido' : 'Editar pedido',
         fields: [
-          { k: 'nombre', l: 'Producto / Pedido', t: 'text', req: 1, ph: 'Ej. Zapatillas' },
-          { k: 'tienda', l: 'Tienda', t: 'text', ph: 'Ej. Zara, Amazon' },
+          { k: 'nombre', l: 'Producto / Pedido', t: 'text', req: 1 },
+          { k: 'tienda', l: 'Tienda', t: 'text' },
           { k: 'transportista', l: 'Empresa de transporte', t: 'sel', opts: TRANSPORTISTAS.map(function (x) { return [x, x]; }) },
-          { k: 'tracking', l: 'Número de seguimiento', t: 'text', ph: 'Ej. SEUR123456' },
+          { k: 'tracking', l: 'Número de seguimiento', t: 'text' },
           { k: 'estado', l: 'Estado', t: 'sel', opts: PEDIDO_ESTADOS.map(function (x) { return [x, x]; }) },
           { k: 'fechaEst', l: 'Fecha estimada de llegada', t: 'date' }
         ],
@@ -1169,40 +1319,16 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         },
         onDelete: isNew ? null : function () { remove('pedidos', item.id); }
       });
-    } else if (col === 'correos') {
-      openSheet({
-        title: isNew ? 'Añadir / Pegar correo' : 'Editar correo',
-        fields: [
-          { k: 'asunto', l: 'Asunto', t: 'text', req: 1, ph: 'Ej. Tu pedido ha sido enviado' },
-          { k: 'remitente', l: 'Remitente', t: 'text', ph: 'Ej. tienda@ejemplo.com' },
-          { k: 'cuerpo', l: 'Contenido del correo', t: 'area', rows: 4, ph: 'Pega aquí el texto del email...' },
-          { k: 'categoria', l: 'Categoría (se detecta sola al escribir)', t: 'sel', opts: MAIL_CATS.map(function (x) { return [x, x]; }) },
-          { k: 'leido', l: 'Marcar como leído', t: 'check' }
-        ],
-        values: Object.assign({ asunto: item.asunto, remitente: item.remitente, cuerpo: item.cuerpo, categoria: item.categoria || 'Otros', leido: !!item.leido }, p),
-        afterOpen: function () {
-          var a = $('#f-asunto'), c = $('#f-cuerpo'), cat = $('#f-categoria');
-          var auto = function () { if (isNew) cat.value = guessMailCat(a.value + ' ' + c.value); };
-          a.addEventListener('input', auto); c.addEventListener('input', auto);
-        },
-        onSave: function (v) {
-          put('correos', Object.assign({}, item, {
-            asunto: v.asunto.trim(), remitente: v.remitente.trim(), cuerpo: v.cuerpo.trim(),
-            categoria: v.categoria, leido: v.leido, fecha: item.fecha || todayStr()
-          }));
-        },
-        onDelete: isNew ? null : function () { remove('correos', item.id); }
-      });
     } else if (col === 'cosas') {
       openSheet({
         title: isNew ? 'Nueva cosa' : 'Editar cosa',
         fields: [
-          { k: 'nombre', l: 'Nombre', t: 'text', req: 1, ph: 'Ej. Casco' },
+          { k: 'nombre', l: 'Nombre', t: 'text', req: 1 },
           { k: 'categoria', l: 'Categoría', t: 'sel', opts: COSA_CATS.map(function (x) { return [x, x]; }) },
           { k: 'pagado', l: 'Lo que pagué (€)', t: 'num', req: 1 },
           { k: 'valor', l: 'Lo que vale hoy (€)', t: 'num' },
           { k: 'fecha', l: 'Fecha de compra', t: 'date' },
-          { k: 'notas', l: 'Notas', t: 'area', ph: 'Talla, estado, garantía...' }
+          { k: 'notas', l: 'Notas', t: 'area' }
         ],
         values: Object.assign({ nombre: item.nombre, categoria: item.categoria || (catFilter !== 'Todas' ? catFilter : 'Otros'), pagado: item.pagado, valor: item.valor, fecha: item.fecha || todayStr(), notas: item.notas }, p),
         onSave: function (v) {
@@ -1220,7 +1346,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         fields: [
           { k: 'tipo', l: 'Tipo', t: 'sel', opts: [['gasto', 'Gasto'], ['ingreso', 'Ingreso']] },
           { k: 'metodo', l: 'Método', t: 'sel', opts: [['Tarjeta', 'Tarjeta'], ['Efectivo', 'Efectivo']] },
-          { k: 'concepto', l: 'Concepto', t: 'text', req: 1, ph: 'Ej. Mercadona' },
+          { k: 'concepto', l: 'Concepto', t: 'text', req: 1 },
           { k: 'importe', l: 'Importe (€)', t: 'num', req: 1 },
           { k: 'categoria', l: 'Categoría', t: 'sel', opts: GASTO_CATS.map(function (x) { return [x, x]; }) },
           { k: 'fecha', l: 'Fecha', t: 'date' }
@@ -1263,7 +1389,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       openSheet({
         title: isNew ? 'Nuevo pago fijo' : 'Editar pago fijo',
         fields: [
-          { k: 'nombre', l: 'Nombre', t: 'text', req: 1, ph: 'Ej. Spotify' },
+          { k: 'nombre', l: 'Nombre', t: 'text', req: 1 },
           { k: 'importe', l: 'Importe (€)', t: 'num', req: 1 },
           { k: 'periodo', l: 'Se paga', t: 'sel', opts: [['mensual', 'Cada mes'], ['anual', 'Cada año']] },
           { k: 'proximo', l: 'Próximo cobro', t: 'date' },
@@ -1277,6 +1403,21 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       });
     }
   }
+
+  function hideCover() {
+    var c = $('#cover');
+    if (!c || c.hidden) return;
+    c.classList.add('leaving');
+    setTimeout(function () { c.hidden = true; c.classList.remove('leaving'); }, 320);
+  }
+
+  $('#cover-enter').addEventListener('click', hideCover);
+  $('#btn-cover').addEventListener('click', function () {
+    var c = $('#cover');
+    c.hidden = false;
+    c.classList.remove('leaving');
+  });
+  $('#btn-notif').addEventListener('click', function () { go('notificaciones'); });
 
   $('#auth-form').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -1334,31 +1475,65 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     var t = e.target.closest('[data-act],[data-tab]');
     if (!t) return;
     if (t.dataset.tab) { go(t.dataset.tab); return; }
-    if (t.dataset.act === 'copiar') {
-      var inp = document.getElementById(t.dataset.id); if (!inp) return;
-      var done = function () { toast('Dirección copiada.'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); });
-      else { inp.select(); document.execCommand('copy'); done(); }
-      return;
-    }
     var a = t.dataset.act, id = t.dataset.id;
 
-    if (a === 'add') openForm(t.dataset.col, null);
+    if (a === 'add') openForm(t.dataset.col, null, t.dataset.fecha ? { fecha: t.dataset.fecha } : null);
     else if (a === 'edit') openForm(t.dataset.col, id);
     else if (a === 'seg') { seg = t.dataset.v; render(); }
     else if (a === 'segO') { segO = t.dataset.v; render(); }
     else if (a === 'cat') { catFilter = t.dataset.v; render(); }
-    else if (a === 'mfilter') { mailFilter = t.dataset.v; render(); }
-    else if (a === 'mes') {
+    else if (a === 'nfilter') { notifFilter = t.dataset.v; render(); }
+    else if (a === 'week') { weekOffset += Number(t.dataset.d); render(); }
+    else if (a === 'pick-day') { selectedDay = t.dataset.v; render(); }
+    else if (a === 'toggle-ev') {
+      var ev = byId('agenda', id); if (!ev) return;
+      put('agenda', Object.assign({}, ev, { hecho: !ev.hecho }));
+    } else if (a === 'notif-read') {
+      var nn = byId('notificaciones', id); if (!nn) return;
+      nn.leida = !nn.leida;
+      persist(); render();
+    } else if (a === 'notif-all-read') {
+      S.notificaciones.forEach(function (n) { n.leida = true; });
+      persist(); render(); toast('Notificaciones marcadas como leídas.');
+    } else if (a === 'notif-clear') {
+      S.notificaciones = [];
+      persist(); render(); toast('Notificaciones limpiadas.');
+    } else if (a === 'notif-perm') {
+      if (typeof Notification === 'undefined') { toast('Tu navegador no soporta avisos del sistema.'); return; }
+      Notification.requestPermission().then(function (p) {
+        toast(p === 'granted' ? 'Avisos del móvil activados.' : 'Permiso no concedido.');
+      });
+    } else if (a === 'mes') {
       ym.m += Number(t.dataset.d);
       if (ym.m < 0) { ym.m = 11; ym.y--; } else if (ym.m > 11) { ym.m = 0; ym.y++; }
       render();
     } else if (a === 'edit-saldo') {
+      var ef0 = getAjuste('saldo_efectivo', 0);
+      var tj0 = getAjuste('saldo_tarjeta', 0);
       openSheet({
-        title: 'Editar Mi dinero',
-        fields: [{ k: 'valor', l: 'Saldo total disponible (€)', t: 'num', req: 1 }],
-        values: { valor: getAjuste('saldo', 0) },
-        onSave: function (v) { put('ajustes', { id: 'saldo', valor: toNum(v.valor) }); toast('Saldo actualizado.'); }
+        title: 'Editar dinero',
+        fields: [
+          { k: 'efectivo', l: 'Dinero en efectivo (€)', t: 'num', req: 1 },
+          { k: 'tarjeta', l: 'Dinero en tarjeta (€)', t: 'num', req: 1 }
+        ],
+        values: { efectivo: ef0, tarjeta: tj0 },
+        onSave: function (v) {
+          var ef = toNum(v.efectivo);
+          var tj = toNum(v.tarjeta);
+          var tot = ef + tj;
+          function setAj(id, val) {
+            var idx = S.ajustes.findIndex(function (x) { return x.id === id; });
+            var item = { id: id, valor: val };
+            if (idx >= 0) S.ajustes[idx] = item; else S.ajustes.push(item);
+          }
+          setAj('saldo_efectivo', ef);
+          setAj('saldo_tarjeta', tj);
+          setAj('saldo', tot);
+          lastStateUpdatedAt = new Date().toISOString();
+          pushNotif('Dinero actualizado', 'Total ' + money(tot) + ' · Efectivo ' + money(ef) + ' · Tarjeta ' + money(tj), 'saldo', true);
+          persist(); render(); saveEstadoRemote();
+          toast('Efectivo, tarjeta y total sincronizados.');
+        }
       });
     } else if (a === 'edit-ahorro') {
       openSheet({
@@ -1388,7 +1563,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     } else if (a === 'pegar-pedido') {
       openSheet({
         title: 'Pegar correo de pedido',
-        fields: [{ k: 'texto', l: 'Texto del email de envío', t: 'area', rows: 4, ph: 'Pega el correo de SEUR, Correos, Amazon, DHL...' }],
+        fields: [{ k: 'texto', l: 'Texto del email de envío', t: 'area', rows: 4 }],
         values: {},
         onSave: function (v) {
           var r = parseOrderEmail(v.texto);
@@ -1402,7 +1577,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       openSheet({
         title: 'Nueva actualización',
         fields: [
-          { k: 'texto', l: '¿Qué ha pasado?', t: 'text', req: 1, ph: 'Ej. Ha llegado a la oficina de destino' },
+          { k: 'texto', l: '¿Qué ha pasado?', t: 'text', req: 1 },
           { k: 'estado', l: 'Actualizar estado a', t: 'sel', opts: PEDIDO_ESTADOS.map(function (x) { return [x, x]; }) }
         ],
         values: { estado: p.estado },
@@ -1419,17 +1594,6 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       up.push({ fecha: todayStr(), texto: 'Pedido marcado como entregado.' });
       put('pedidos', Object.assign({}, pe, { estado: 'Entregado', actualizaciones: up }));
       toast('Pedido marcado como entregado.');
-    } else if (a === 'toggle-leido') {
-      var m = byId('correos', id); if (!m) return;
-      put('correos', Object.assign({}, m, { leido: !m.leido }));
-    } else if (a === 'mail-to-pedido') {
-      var mp = byId('correos', id); if (!mp) return;
-      var pr = parseOrderEmail(mp.asunto + ' ' + mp.cuerpo);
-      openForm('pedidos', null, { nombre: mp.asunto, tienda: pr.tienda, transportista: pr.transportista, tracking: pr.tracking, estado: pr.estado });
-    } else if (a === 'mail-to-gasto') {
-      var mg = byId('correos', id); if (!mg) return;
-      var gr = parseNotif(mg.asunto + ' ' + mg.cuerpo);
-      openForm('gastos', null, { tipo: 'gasto', concepto: mg.asunto.slice(0, 35), importe: gr.importe || '', categoria: guessCat(mg.asunto + ' ' + mg.remitente) });
     } else if (a === 'aportar') {
       var o = byId('objetivos', id); if (!o) return;
       openSheet({
@@ -1453,7 +1617,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       var json = JSON.stringify(S);
       openSheet({
         title: 'Copia de seguridad (JSON)',
-        fields: [{ k: 'datos', l: 'Copia este texto para guardar tus datos o pega una copia previa para restaurar.', t: 'area', rows: 8 }],
+        fields: [{ k: 'datos', l: 'Copia o pega un JSON para restaurar.', t: 'area', rows: 8 }],
         values: { datos: json },
         onSave: function (v) {
           var txt = String(v.datos || '').trim();
@@ -1495,6 +1659,9 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       if (currentUser) syncTodo(true);
       render();
     });
+    setInterval(function () {
+      if (currentUser && document.visibilityState === 'visible') syncTodo(true);
+    }, 60000);
   } else {
     render();
   }
