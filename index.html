@@ -325,7 +325,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 <div class="app">
   <header class="top">
     <button type="button" class="mini soft" id="btn-cover" title="Portada">Portada</button>
-    <h1>Mis cuentas</h1>
+    <h1>MANV</h1>
     <div class="head-right">
       <span id="today" class="date-lbl"></span>
       <button type="button" class="icon-btn" id="btn-notif" aria-label="Notificaciones" hidden>🔔<span class="badge-dot" id="notif-dot" hidden>0</span></button>
@@ -1284,16 +1284,16 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       $('#auth-screen').hidden = false;
       $('#main').hidden = true;
       $('nav.tabs').hidden = true;
-      $('#btn-sync').hidden = true;
-      $('#btn-logout').hidden = true;
+      var bSync = $('#btn-sync'); if (bSync) bSync.hidden = true;
+      var bLogout = $('#btn-logout'); if (bLogout) bLogout.hidden = true;
       $('#btn-notif').hidden = true;
       return;
     }
     $('#auth-screen').hidden = true;
     $('#main').hidden = false;
     $('nav.tabs').hidden = false;
-    $('#btn-sync').hidden = false;
-    $('#btn-logout').hidden = false;
+    var bSync2 = $('#btn-sync'); if (bSync2) bSync2.hidden = false;
+    var bLogout2 = $('#btn-logout'); if (bLogout2) bLogout2.hidden = false;
     $('#btn-notif').hidden = false;
     $('#main').innerHTML = views[tab]();
     document.querySelectorAll('.tab').forEach(function (b) {
@@ -1477,7 +1477,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         }).join('') + '</div>' +
         '<p class="note">Los métodos de pago (Tarjeta y Efectivo) y los estados de pedido están fijos: el cálculo de saldos y el seguimiento de envíos dependen de ellos.</p>' +
         '<h3>Datos</h3>' +
-        '<div class="quick"><button class="btn" data-act="backup">Copia de seguridad</button><button class="btn" data-act="notif-clear">Limpiar avisos</button></div>';
+        '<div class="quick"><button class="btn" data-act="sync-now">Sincronizar</button><button class="btn" data-act="backup">Copia de seguridad</button></div>' +'<div class="quick" style="margin-top:8px"><button class="btn" data-act="notif-clear">Limpiar avisos</button><button class="btn danger" data-act="logout">Cerrar sesión</button></div>';
     } else if (panelView.indexOf('cfg:') === 0) {
       var key = panelView.slice(4);
       title.textContent = CONFIG_LABELS[key];
@@ -1617,8 +1617,8 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     render();
   });
 
-  $('#btn-sync').addEventListener('click', function () { syncTodo(false); });
-  $('#btn-logout').addEventListener('click', async function () {
+  var elSync = $('#btn-sync'); if (elSync) elSync.addEventListener('click', function () { syncTodo(false); });
+  var elLogout = $('#btn-logout'); if (elLogout) elLogout.addEventListener('click', async function () {
     if (sb) await sb.auth.signOut();
     currentUser = null;
     render();
@@ -1658,6 +1658,8 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     var a = t.dataset.act, id = t.dataset.id;
 
     if (a === 'panel-close') { closePanel(); return; }
+    if (a === 'sync-now') { closePanel(); syncTodo(false); return; }
+    if (a === 'logout') { closePanel(); (async function () { if (sb) await sb.auth.signOut(); currentUser = null; render(); })(); return; }
     if (a === 'theme') { setTheme(t.dataset.v); return; }
     if (a && a.indexOf('cfg-') === 0) { cfgAction(a, t.dataset.k, Number(t.dataset.i)); return; }
 
