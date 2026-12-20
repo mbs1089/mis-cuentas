@@ -418,7 +418,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
 
   <section id="auth-screen" class="auth-wrap" hidden>
     <h2>Inicia sesión</h2>
-    <p>Accede a tus movimientos sincronizados desde Apple Pay y Gmail en Supabase.</p>
+    <p>Accede a tus movimientos, saldo, pedidos y objetivos sincronizados en Supabase.</p>
     <form id="auth-form" novalidate>
       <label class="fld">
         <span>Correo electrónico</span>
@@ -491,6 +491,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var STORE_KEY = 'mis-cuentas-v3';
   var TABS = ['resumen', 'pedidos', 'correo', 'cosas', 'gastos', 'objetivos', 'fijos', 'conectar'];
   var COLS = ['pedidos', 'correos', 'cosas', 'gastos', 'objetivos', 'fijos', 'ajustes'];
+  var STATE_COLS = ['ajustes', 'pedidos', 'correos', 'cosas', 'objetivos', 'fijos'];
 
   var COSA_CATS = ['Ropa', 'Electrónica', 'Moto', 'Música y DJ', 'Deporte', 'Accesorios', 'Casa', 'Otros'];
   var GASTO_CATS = ['Supermercado', 'Comida y ocio', 'Ropa', 'Electrónica', 'Moto', 'Transporte', 'Música y DJ', 'Deporte', 'Casa', 'Salud', 'Suscripciones', 'Otros'];
@@ -507,6 +508,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var tab = 'resumen', seg = 'camino', segO = 'buscando', catFilter = 'Todas', mailFilter = 'Todas';
   var nowD = new Date();
   var ym = { y: nowD.getFullYear(), m: nowD.getMonth() };
+  var syncTimer = null;
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -557,7 +559,39 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     S.fijos = [];
   }
 
-  function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+  function buildEstadoPayload() {
+    var out = {};
+    STATE_COLS.forEach(function (c) { out[c] = S[c]; });
+    return out;
+  }
+
+  function applyEstadoPayload(d) {
+    if (!d || typeof d !== 'object') return;
+    STATE_COLS.forEach(function (c) {
+      if (Array.isArray(d[c])) S[c] = d[c];
+    });
+  }
+
+  async function saveEstadoRemote() {
+    if (!sb || !currentUser) return;
+    var res = await sb.from('app_estado').upsert({
+      user_id: currentUser.id,
+      datos: buildEstadoPayload(),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (res.error) toast('Error al guardar estado: ' + res.error.message);
+  }
+
+  function scheduleEstadoSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(saveEstadoRemote, 400);
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+    scheduleEstadoSync();
+  }
+
   function loadLocal() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
@@ -566,7 +600,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         COLS.forEach(function (c) { S[c] = Array.isArray(d[c]) ? d[c] : []; });
       } else {
         seedData();
-        persist();
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
       }
     } catch (e) {
       seedData();
@@ -605,9 +639,35 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       var remote = (res.data || []).map(mapRowFromDb);
       var localOnly = S.gastos.filter(function (g) { return !g.db_id && g._pendingSync; });
       S.gastos = remote.concat(localOnly);
-      persist();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
       render();
       if (!silent) toast('Movimientos sincronizados.');
+    } catch (e) {
+      if (!silent) toast('Sin conexión con Supabase.');
+    }
+  }
+
+  async function syncTodo(silent) {
+    if (!sb || !currentUser) return;
+    await syncMovimientos(true);
+    try {
+      var res = await sb
+        .from('app_estado')
+        .select('datos')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+      if (res.error) {
+        if (!silent) toast('Error al sincronizar estado: ' + res.error.message);
+        return;
+      }
+      if (res.data && res.data.datos) {
+        applyEstadoPayload(res.data.datos);
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+      } else {
+        await saveEstadoRemote();
+      }
+      render();
+      if (!silent) toast('Todo sincronizado.');
     } catch (e) {
       if (!silent) toast('Sin conexión con Supabase.');
     }
@@ -640,7 +700,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       var mapped = mapRowFromDb(res.data);
       var idx = S.gastos.findIndex(function (x) { return x.id === item.id || (x.db_id && x.db_id === mapped.db_id); });
       if (idx >= 0) S.gastos[idx] = mapped;
-      persist();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
       render();
     }
   }
@@ -886,7 +946,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       h += '<h2>Gasto por categoría</h2>' + (g.length ? barsHTML(g, 'importe') : '<p class="note">Aún no hay gastos este mes.</p>');
       h += '<h2>Próximas llegadas</h2>' + (camino.length ? '<ul class="list">' + camino.slice(0, 3).map(function (p) { return pedidoRow(p, false); }).join('') + '</ul>' : '<p class="note">No tienes pedidos pendientes.</p>');
       h += '<div class="addrow"><button class="btn soft block" data-tab="conectar">🔗 Conectar Apple Pay y correo</button></div>';
-      h += '<p class="foot">Gastos sincronizados con Supabase · Resto guardado en este dispositivo.</p>' +
+      h += '<p class="foot">Todo sincronizado con Supabase (movimientos + app_estado).</p>' +
         '<p class="foot"><button class="mini soft" data-act="backup">Copia de seguridad (JSON)</button></p>';
       return h;
     },
@@ -1233,11 +1293,11 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       return;
     }
     currentUser = res.data.user;
-    await syncMovimientos(true);
+    await syncTodo(true);
     render();
   });
 
-  $('#btn-sync').addEventListener('click', function () { syncMovimientos(false); });
+  $('#btn-sync').addEventListener('click', function () { syncTodo(false); });
   $('#btn-logout').addEventListener('click', async function () {
     if (sb) await sb.auth.signOut();
     currentUser = null;
@@ -1412,7 +1472,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     tab = TABS.indexOf(name) >= 0 ? name : 'resumen';
     render(); window.scrollTo(0, 0);
     try { if (location.hash.slice(1) !== tab) location.hash = tab; } catch (e) {}
-    if (tab === 'gastos' || tab === 'resumen') syncMovimientos(true);
+    if (tab === 'gastos' || tab === 'resumen') syncTodo(true);
   }
   window.addEventListener('hashchange', function () {
     var h = location.hash.slice(1);
@@ -1427,12 +1487,12 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   if (sb) {
     sb.auth.getSession().then(async function (res) {
       currentUser = (res.data && res.data.session) ? res.data.session.user : null;
-      if (currentUser) await syncMovimientos(true);
+      if (currentUser) await syncTodo(true);
       render();
     });
     sb.auth.onAuthStateChange(function (_event, session) {
       currentUser = session ? session.user : null;
-      if (currentUser) syncMovimientos(true);
+      if (currentUser) syncTodo(true);
       render();
     });
   } else {
