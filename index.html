@@ -266,7 +266,7 @@ header.top h1 { font-family: var(--font-display); font-size: 24px; font-weight: 
 
 /* ===== Barra inferior ===== */
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); }
-nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; }
 .tab { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 5px 1px; border-radius: 12px; color: var(--muted); font-size: 9.5px; font-weight: 600; min-height: 50px; white-space: nowrap; }
 .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
 .tab[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
@@ -359,7 +359,9 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
     <button class="tab" data-tab="cosas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L3 6l2 4 3-1v11h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>Cosas</button>
     <button class="tab" data-tab="gastos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gastos</button>
     <button class="tab" data-tab="objetivos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Objetivos</button>
+    <button class="tab" data-tab="horas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horas</button>
     <button class="tab" data-tab="fijos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Fijos</button>
+    <button class="tab" data-tab="regalos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-5-3-5-1s3 2 5 1zm0 0c2-3 5-3 5-1s-3 2-5 1z"/></svg>Regalos</button>
   </div>
 </nav>
 
@@ -406,9 +408,9 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
   var currentUser = null;
   var STORE_KEY = 'mis-cuentas-v4';
   var THEME_KEY = 'mis-cuentas-theme';
-  var TABS = ['resumen', 'agenda', 'pedidos', 'cosas', 'gastos', 'objetivos', 'fijos', 'notificaciones'];
-  var COLS = ['pedidos', 'correos', 'cosas', 'gastos', 'objetivos', 'fijos', 'ajustes', 'agenda', 'notificaciones'];
-  var STATE_COLS = ['ajustes', 'pedidos', 'correos', 'cosas', 'objetivos', 'fijos', 'agenda', 'notificaciones'];
+  var TABS = ['resumen', 'agenda', 'pedidos', 'cosas', 'gastos', 'objetivos', 'horas', 'fijos', 'regalos', 'notificaciones'];
+  var COLS = ['pedidos', 'correos', 'cosas', 'gastos', 'objetivos', 'fijos', 'ajustes', 'agenda', 'horas', 'regalos', 'notificaciones'];
+  var STATE_COLS = ['ajustes', 'pedidos', 'correos', 'cosas', 'objetivos', 'fijos', 'agenda', 'horas', 'regalos', 'notificaciones'];
 
   /* ================== LISTAS CONFIGURABLES ==================
      Valores por defecto. El usuario los edita en Ajustes y se guardan en
@@ -610,7 +612,7 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       { id: 'ahorro_mes', valor: 0 }
     ];
     S.pedidos = []; S.correos = []; S.cosas = []; S.gastos = [];
-    S.objetivos = []; S.fijos = []; S.agenda = []; S.notificaciones = [];
+    S.objetivos = []; S.fijos = []; S.agenda = []; S.horas = []; S.regalos = []; S.notificaciones = [];
   }
 
   function buildEstadoPayload() {
@@ -881,6 +883,8 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
         pushNotif(i >= 0 ? 'Evento actualizado' : 'Nuevo evento en agenda', full.titulo + ' · ' + fmtD(full.fecha) + (full.hora ? ' ' + full.hora : ''), 'agenda', true);
       } else if (col === 'pedidos') {
         pushNotif(i >= 0 ? 'Pedido actualizado' : 'Nuevo pedido', full.nombre + ' · ' + (full.estado || ''), 'pedido', true);
+      } else if (col === 'horas') {
+        pushNotif(i >= 0 ? 'Horas actualizadas' : 'Registro de horas', (full.proyecto || 'Trabajo') + ' · ' + fmtD(full.fecha), 'sistema', true);
       } else if (col === 'gastos') {
         pushNotif(i >= 0 ? 'Movimiento editado' : 'Movimiento guardado', full.concepto + ' · ' + money(full.importe), 'movimiento', true);
       }
@@ -1056,6 +1060,56 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       '<div class="advice">' + consejo + '</div>' +
       '</section>';
   }
+
+
+  function parseHM(s) {
+    if (!s || s.indexOf(':') < 0) return null;
+    var p = s.split(':').map(Number);
+    if (!isFinite(p[0]) || !isFinite(p[1])) return null;
+    return p[0] * 60 + p[1];
+  }
+  function calcMinutos(j) {
+    var a = parseHM(j.entrada), b = parseHM(j.salida);
+    if (a === null || b === null) return 0;
+    var diff = b - a;
+    if (diff < 0) diff += 1440;
+    var pausa = j.pausa != null && j.pausa !== '' ? Math.max(0, num(j.pausa)) : 0;
+    return Math.max(0, diff - pausa);
+  }
+  function fmtDur(mins) {
+    mins = Math.round(num(mins));
+    var hh = Math.floor(mins / 60), mm = mins % 60;
+    return hh + 'h' + (mm ? ' ' + pad(mm) + 'm' : '');
+  }
+  function getTrabajoById(id) {
+    return S.horas.find(function (x) { return x.id === id; });
+  }
+  function trabajoMinutos(t) {
+    var js = Array.isArray(t.jornadas) ? t.jornadas : [];
+    return js.reduce(function (a, j) { return a + (j.salida ? calcMinutos(j) : 0); }, 0);
+  }
+  function trabajoDinero(t) {
+    return (trabajoMinutos(t) / 60) * num(t.tarifa);
+  }
+  function isTrabajoCobrado(t) {
+    return !!t.cobrado;
+  }
+  function jornadaEnCurso(t) {
+    var js = Array.isArray(t.jornadas) ? t.jornadas : [];
+    return js.find(function (j) { return j.entrada && !j.salida; }) || null;
+  }
+  function cronoDesde(j) {
+    if (!j || !j.entrada || j.salida) return '';
+    var startM = parseHM(j.entrada);
+    if (startM === null) return '';
+    var now = new Date();
+    var nowM = now.getHours() * 60 + now.getMinutes();
+    var diff = nowM - startM;
+    if (diff < 0) diff += 1440;
+    return fmtDur(diff);
+  }
+  var selectedTrabajoId = null;
+  var segR = 'recibidos';
 
   /* ================== Vistas ================== */
   var views = {
@@ -1262,6 +1316,148 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       return h;
     },
 
+    horas: function () {
+      var trabajos = S.horas.filter(function (x) { return Array.isArray(x.jornadas) || x.esTrabajo; });
+      // Si el usuario tiene seleccionado un trabajo, mostrar su vista detallada
+      if (selectedTrabajoId) {
+        var tr = getTrabajoById(selectedTrabajoId);
+        if (!tr) { selectedTrabajoId = null; }
+        else {
+          var js = (Array.isArray(tr.jornadas) ? tr.jornadas : []).slice().sort(function (a, b) {
+            return (b.fecha || '') < (a.fecha || '') ? -1 : ((b.fecha || '') > (a.fecha || '') ? 1 : (b.entrada || '').localeCompare(a.entrada || ''));
+          });
+          var totMin = trabajoMinutos(tr);
+          var totEur = trabajoDinero(tr);
+          var abierta = jornadaEnCurso(tr);
+          var cobD = isTrabajoCobrado(tr);
+          var h = '<div class="week-bar">' +
+            '<button class="mini soft" data-act="tr-back">‹ Trabajos</button>' +
+            '<strong>' + esc(tr.nombre || 'Trabajo') + '</strong>' +
+            '<button class="mini ' + (cobD ? 'soft' : 'fill') + '" data-act="tr-toggle-cobro" data-id="' + esc(tr.id) + '">' + (cobD ? 'Cobrado ✓' : 'No cobrado') + '</button>' +
+            '<button class="mini soft" data-act="tr-edit" data-id="' + esc(tr.id) + '">✎ Editar</button></div>';
+
+          h += '<div class="summary">' +
+            '<div><p class="k">Total horas</p><p class="v">' + esc(fmtDur(totMin)) + '</p></div>' +
+            '<div><p class="k">Precio / hora</p><p class="v">' + money(tr.tarifa || 0) + '</p></div>' +
+            '<div><p class="k">Total dinero</p><p class="v">' + money(totEur) + '</p></div>' +
+            '</div>';
+
+          if (abierta) {
+            var live = cronoDesde(abierta);
+            h += '<div class="card" style="border-color:var(--accent)">' +
+              '<div class="c-top"><div><p class="c-big">⏱ En curso' + (live ? ' · ' + esc(live) : '') + '</p>' +
+              '<p class="c-sub">' + esc(fmtD(abierta.fecha)) + ' · Empezaste a las ' + esc(abierta.entrada) + ' (desc. ' + num(abierta.pausa != null ? abierta.pausa : (tr.pausaDef != null ? tr.pausaDef : 30)) + 'm comida)</p></div>' +
+              '<button class="mini fill" data-act="tr-stop" data-id="' + esc(tr.id) + '" data-jid="' + esc(abierta.id) + '">Acabar</button></div></div>';
+          } else {
+            h += '<div class="quick addrow">' +
+              '<button class="btn primary" data-act="tr-start" data-id="' + esc(tr.id) + '">▶ Empezar jornada</button>' +
+              '<button class="btn soft" data-act="tr-add-j" data-id="' + esc(tr.id) + '">+ Añadir jornada</button></div>';
+          }
+
+          if (abierta) {
+            h += '<div class="addrow"><button class="btn soft block" data-act="tr-add-j" data-id="' + esc(tr.id) + '">+ Añadir jornada manual</button></div>';
+          }
+
+          h += js.length ? '<h2>Jornadas (' + js.length + ')</h2><ul class="list">' + js.map(function (j) {
+            var mins = j.salida ? calcMinutos(j) : 0;
+            var eurJ = (mins / 60) * num(tr.tarifa);
+            var enCurso = j.entrada && !j.salida;
+            var pTxt = num(j.pausa) ? ('-' + num(j.pausa) + 'm comida') : 'sin descuento';
+            var meta = [fmtD(j.fecha), (j.entrada || '') + ' – ' + (j.salida || '...'), pTxt, j.notas || ''].filter(Boolean).join(' · ');
+            return '<li class="item"><button class="row" data-act="tr-edit-j" data-id="' + esc(tr.id) + '" data-jid="' + esc(j.id) + '">' +
+              '<span class="r-main"><span class="r-title">' + esc(fmtD(j.fecha)) + '</span>' +
+              '<span class="r-meta">' + esc(meta) + '</span></span>' +
+              '<span class="r-side">' +
+              (enCurso ? '<span class="chip purple">En curso</span>' : '<span class="r-amt">' + esc(fmtDur(mins)) + '</span>') +
+              (!enCurso && num(tr.tarifa) > 0 ? '<span class="r-meta">' + money(eurJ) + '</span>' : '') +
+              '</span></button>' +
+              (enCurso ? '<div class="row-actions"><button class="mini fill" data-act="tr-stop" data-id="' + esc(tr.id) + '" data-jid="' + esc(j.id) + '">Acabar jornada</button></div>' : '') +
+              '</li>';
+          }).join('') + '</ul>' : emptyHTML('Aún no hay jornadas. Pulsa «Empezar jornada» cuando empieces a trabajar.');
+
+          return h;
+        }
+      }
+
+      // Vista principal: lista de trabajos
+      var totalMinAll = trabajos.reduce(function (a, t) { return a + trabajoMinutos(t); }, 0);
+      var totalEurAll = trabajos.reduce(function (a, t) { return a + trabajoDinero(t); }, 0);
+      var eurPend = trabajos.reduce(function (a, t) { return a + (isTrabajoCobrado(t) ? 0 : trabajoDinero(t)); }, 0);
+      var eurCob = trabajos.reduce(function (a, t) { return a + (isTrabajoCobrado(t) ? trabajoDinero(t) : 0); }, 0);
+      var h = '<div class="summary">' +
+        '<div><p class="k">Por cobrar</p><p class="v">' + money(eurPend) + '</p></div>' +
+        '<div><p class="k">Cobrado</p><p class="v">' + money(eurCob) + '</p></div>' +
+        '<div><p class="k">Horas totales</p><p class="v">' + esc(fmtDur(totalMinAll)) + '</p></div>' +
+        '</div>';
+
+      h += '<div class="addrow"><button class="btn primary block" data-act="tr-new">+ Nuevo trabajo</button></div>';
+
+      h += trabajos.length ? '<ul class="list">' + trabajos.map(function (t) {
+        var mins = trabajoMinutos(t);
+        var eurT = trabajoDinero(t);
+        var abierta = jornadaEnCurso(t);
+        var nJ = Array.isArray(t.jornadas) ? t.jornadas.length : 0;
+        var meta = [nJ + (nJ === 1 ? ' jornada' : ' jornadas'), money(t.tarifa || 0) + '/h', (t.pausaDef != null ? t.pausaDef : 30) + 'm comida'].join(' · ');
+        var cob = isTrabajoCobrado(t);
+        return '<li class="item"><button class="row" data-act="tr-open" data-id="' + esc(t.id) + '">' +
+          '<span class="r-main"><span class="r-title">' + esc(t.nombre || 'Trabajo') + '</span>' +
+          '<span class="r-meta">' + esc(meta) + '</span></span>' +
+          '<span class="r-side">' +
+          (abierta ? '<span class="chip purple">En curso</span>' : '<span class="r-amt">' + money(eurT) + '</span>') +
+          '<span class="chip ' + (cob ? 'done' : 'late') + '">' + (cob ? 'Cobrado' : 'No cobrado') + '</span>' +
+          '<span class="r-meta">' + esc(fmtDur(mins)) + '</span>' +
+          '</span></button>' +
+          '<div class="row-actions"><button class="mini ' + (cob ? 'soft' : 'fill') + '" data-act="tr-toggle-cobro" data-id="' + esc(t.id) + '">' + (cob ? 'Marcar no cobrado' : 'Marcar cobrado') + '</button></div></li>';
+      }).join('') + '</ul>' : emptyHTML('Crea tu primer trabajo (por ejemplo: «Reforma», «Jardín», «Ayuda»...) y registra tus jornadas con un toque.');
+
+      return h;
+    },
+
+    regalos: function () {
+      var listAll = S.regalos || [];
+      var recibidos = listAll.filter(function (r) { return r.tipo !== 'dar'; });
+      var dar = listAll.filter(function (r) { return r.tipo === 'dar'; });
+      var list = segR === 'recibidos' ? recibidos : dar;
+
+      var totRec = recibidos.reduce(function (a, r) { return a + num(r.valor); }, 0);
+      var totDar = dar.reduce(function (a, r) { return a + num(r.valor); }, 0);
+      var pendDar = dar.filter(function (r) { return !r.entregado; }).reduce(function (a, r) { return a + num(r.valor); }, 0);
+
+      var trabajos = S.horas.filter(function (x) { return Array.isArray(x.jornadas) || x.esTrabajo; });
+      var eurTrabajoPend = trabajos.reduce(function (a, t) { return a + (t.cobrado ? 0 : trabajoDinero(t)); }, 0);
+      var eurTrabajoCob = trabajos.reduce(function (a, t) { return a + (t.cobrado ? trabajoDinero(t) : 0); }, 0);
+
+      var h = '<div class="summary">' +
+        '<div><p class="k">Recibidos</p><p class="v">' + money(totRec) + '</p></div>' +
+        '<div><p class="k">Por regalar</p><p class="v">' + money(pendDar) + '</p></div>' +
+        '<div><p class="k">Trabajo pte.</p><p class="v">' + money(eurTrabajoPend) + '</p></div>' +
+        '</div>';
+
+      h += '<div class="card"><div class="c-top"><div><p class="c-big">Ingresos por trabajo</p><p class="c-sub">Cobrado: ' + money(eurTrabajoCob) + ' · Pendiente de cobro: ' + money(eurTrabajoPend) + '</p></div><button class="mini" data-tab="horas">Ver trabajos</button></div></div>';
+
+      h += '<div class="seg">' +
+        '<button data-act="segR" data-v="recibidos" aria-pressed="' + (segR === 'recibidos') + '">Me llegan (' + recibidos.length + ')</button>' +
+        '<button data-act="segR" data-v="dar" aria-pressed="' + (segR === 'dar') + '">Tengo que dar (' + dar.length + ')</button></div>';
+
+      h += '<div class="addrow"><button class="btn primary block" data-act="reg-new" data-tipo="' + esc(segR === 'dar' ? 'dar' : 'recibido') + '">+ Añadir regalo</button></div>';
+
+      h += list.length ? '<ul class="list">' + list.map(function (r) {
+        var esDar = r.tipo === 'dar';
+        var estadoChip = esDar
+          ? (r.entregado ? '<span class="chip done">Entregado</span>' : '<span class="chip late">Pendiente</span>')
+          : (r.recibido ? '<span class="chip done">Recibido</span>' : '<span class="chip purple">En camino</span>');
+        var meta = [r.persona ? (esDar ? 'Para ' : 'De ') + r.persona : '', r.fecha ? fmtD(r.fecha) : '', r.notas || ''].filter(Boolean).join(' · ');
+        return '<li class="item"><button class="row" data-act="reg-edit" data-id="' + esc(r.id) + '">' +
+          '<span class="r-main"><span class="r-title">' + esc(r.nombre) + '</span><span class="r-meta">' + esc(meta) + '</span></span>' +
+          '<span class="r-side"><span class="r-amt">' + money(r.valor || 0) + '</span>' + estadoChip + '</span></button>' +
+          '<div class="row-actions">' +
+          '<button class="mini soft" data-act="reg-toggle" data-id="' + esc(r.id) + '">' + (esDar ? (r.entregado ? 'Marcar pendiente' : 'Marcar entregado') : (r.recibido ? 'Marcar pendiente' : 'Marcar recibido')) + '</button>' +
+          (!esDar && !r.pasadoCosas ? '<button class="mini" data-act="reg-a-cosas" data-id="' + esc(r.id) + '">Pasar a Mis cosas</button>' : '') +
+          '</div></li>';
+      }).join('') + '</ul>' : emptyHTML(segR === 'recibidos' ? 'Aún no has anotado regalos que te llegan.' : 'Aún no has anotado regalos que tengas que dar.');
+
+      return h;
+    },
     fijos: function () {
       var list = S.fijos.slice().sort(function (a, b) { return (a.proximo || '') < (b.proximo || '') ? -1 : 1; });
       var mes = S.fijos.reduce(function (a, f) { return a + mensualFijo(f); }, 0);
@@ -1436,6 +1632,42 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
           }));
         },
         onDelete: isNew ? null : function () { remove('objetivos', item.id); }
+      });
+    } else if (col === 'horas') {
+      var nowT = new Date();
+      var hmNow = pad(nowT.getHours()) + ':' + pad(nowT.getMinutes());
+      openSheet({
+        title: isNew ? 'Nuevo registro de horas' : 'Editar registro de horas',
+        fields: [
+          { k: 'proyecto', l: 'Proyecto / Trabajo', t: 'text', req: 1, ph: 'Ej. Turno tienda, Sesión DJ...' },
+          { k: 'fecha', l: 'Fecha', t: 'date', req: 1 },
+          { k: 'entrada', l: 'Hora entrada', t: 'time', req: 1 },
+          { k: 'salida', l: 'Hora salida', t: 'time' },
+          { k: 'pausa', l: 'Pausa (minutos)', t: 'num' },
+          { k: 'tarifa', l: 'Tarifa por hora (€)', t: 'num' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: Object.assign({
+          proyecto: item.proyecto || 'Trabajo',
+          fecha: item.fecha || todayStr(),
+          entrada: item.entrada || hmNow,
+          salida: item.salida || '',
+          pausa: item.pausa || 0,
+          tarifa: item.tarifa || '',
+          notas: item.notas || ''
+        }, p),
+        onSave: function (v) {
+          put('horas', Object.assign({}, item, {
+            proyecto: v.proyecto.trim(),
+            fecha: v.fecha,
+            entrada: v.entrada,
+            salida: v.salida,
+            pausa: toNum(v.pausa) || 0,
+            tarifa: toNum(v.tarifa) || 0,
+            notas: v.notas.trim()
+          }));
+        },
+        onDelete: isNew ? null : function () { remove('horas', item.id); }
       });
     } else if (col === 'fijos') {
       openSheet({
@@ -1794,6 +2026,256 @@ nav.tabs .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template
       put('gastos', { tipo: 'gasto', metodo: 'Tarjeta', concepto: ob.nombre, importe: ob.precio, categoria: ob.categoria, fecha: todayStr(), origen: 'manual' });
       put('objetivos', Object.assign({}, ob, { estado: 'comprado', compradoEn: todayStr(), ahorrado: Math.max(num(ob.ahorrado), num(ob.precio)) }));
       toast('Pasado a Mis cosas y Gastos.');
+    } else if (a === 'tr-new') {
+      openSheet({
+        title: 'Nuevo trabajo',
+        fields: [
+          { k: 'nombre', l: 'Nombre del trabajo', t: 'text', req: 1, ph: 'Ej. Reforma baño, Jardín...' },
+          { k: 'tarifa', l: 'Precio por hora (€)', t: 'num', req: 1 },
+          { k: 'pausaDef', l: 'Descuento comida por defecto (min)', t: 'num' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: { nombre: '', tarifa: '10', pausaDef: '30', notas: '' },
+        onSave: function (v) {
+          var newId = put('horas', {
+            esTrabajo: true,
+            nombre: v.nombre.trim(),
+            tarifa: toNum(v.tarifa) || 0,
+            pausaDef: toNum(v.pausaDef) != null ? toNum(v.pausaDef) : 30,
+            notas: v.notas.trim(),
+            jornadas: []
+          });
+          selectedTrabajoId = newId;
+          render();
+          toast('Trabajo creado.');
+        }
+      });
+    } else if (a === 'tr-open') {
+      selectedTrabajoId = id;
+      render();
+    } else if (a === 'tr-back') {
+      selectedTrabajoId = null;
+      render();
+    } else if (a === 'tr-edit') {
+      var tr = getTrabajoById(id); if (!tr) return;
+      openSheet({
+        title: 'Editar trabajo',
+        fields: [
+          { k: 'nombre', l: 'Nombre del trabajo', t: 'text', req: 1 },
+          { k: 'tarifa', l: 'Precio por hora (€)', t: 'num', req: 1 },
+          { k: 'pausaDef', l: 'Descuento comida por defecto (min)', t: 'num' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: { nombre: tr.nombre, tarifa: tr.tarifa, pausaDef: tr.pausaDef != null ? tr.pausaDef : 30, notas: tr.notas || '' },
+        onSave: function (v) {
+          put('horas', Object.assign({}, tr, {
+            nombre: v.nombre.trim(),
+            tarifa: toNum(v.tarifa) || 0,
+            pausaDef: toNum(v.pausaDef) != null ? toNum(v.pausaDef) : 30,
+            notas: v.notas.trim()
+          }));
+          toast('Trabajo actualizado.');
+        },
+        onDelete: function () { remove('horas', tr.id); selectedTrabajoId = null; render(); }
+      });
+    } else if (a === 'tr-start') {
+      var trS = getTrabajoById(id); if (!trS) return;
+      var nt = new Date();
+      var hmE = pad(nt.getHours()) + ':' + pad(nt.getMinutes());
+      var jsS = (Array.isArray(trS.jornadas) ? trS.jornadas : []).slice();
+      jsS.push({
+        id: uid(),
+        fecha: todayStr(),
+        entrada: hmE,
+        salida: '',
+        pausa: trS.pausaDef != null ? trS.pausaDef : 30,
+        notas: ''
+      });
+      put('horas', Object.assign({}, trS, { jornadas: jsS }));
+      toast('Jornada empezada a las ' + hmE);
+    } else if (a === 'tr-stop') {
+      var trF = getTrabajoById(id); if (!trF) return;
+      var jid = t.dataset.jid;
+      var nt2 = new Date();
+      var hmS = pad(nt2.getHours()) + ':' + pad(nt2.getMinutes());
+      var jsF = (Array.isArray(trF.jornadas) ? trF.jornadas : []).slice();
+      var idxJ = jsF.findIndex(function (x) { return x.id === jid; });
+      if (idxJ < 0) return;
+      var updatedJ = Object.assign({}, jsF[idxJ], { salida: hmS });
+      jsF[idxJ] = updatedJ;
+      put('horas', Object.assign({}, trF, { jornadas: jsF }));
+      toast('Jornada acabada · ' + fmtDur(calcMinutos(updatedJ)) + ' netos');
+    } else if (a === 'tr-add-j') {
+      var trA = getTrabajoById(id); if (!trA) return;
+      openSheet({
+        title: 'Añadir jornada',
+        fields: [
+          { k: 'fecha', l: 'Fecha', t: 'date', req: 1 },
+          { k: 'entrada', l: 'Hora entrada', t: 'time', req: 1 },
+          { k: 'salida', l: 'Hora salida', t: 'time', req: 1 },
+          { k: 'pausa', l: 'Descuento comida (min)', t: 'num' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: {
+          fecha: todayStr(),
+          entrada: '09:00',
+          salida: '17:30',
+          pausa: trA.pausaDef != null ? trA.pausaDef : 30,
+          notas: ''
+        },
+        onSave: function (v) {
+          var jsA = (Array.isArray(trA.jornadas) ? trA.jornadas : []).slice();
+          jsA.push({
+            id: uid(),
+            fecha: v.fecha,
+            entrada: v.entrada,
+            salida: v.salida,
+            pausa: toNum(v.pausa) != null ? toNum(v.pausa) : 0,
+            notas: v.notas.trim()
+          });
+          put('horas', Object.assign({}, trA, { jornadas: jsA }));
+          toast('Jornada guardada.');
+        }
+      });
+    } else if (a === 'tr-edit-j') {
+      var trE = getTrabajoById(id); if (!trE) return;
+      var jidE = t.dataset.jid;
+      var jsE = (Array.isArray(trE.jornadas) ? trE.jornadas : []).slice();
+      var idxE = jsE.findIndex(function (x) { return x.id === jidE; });
+      if (idxE < 0) return;
+      var jItem = jsE[idxE];
+      openSheet({
+        title: 'Editar jornada',
+        fields: [
+          { k: 'fecha', l: 'Fecha', t: 'date', req: 1 },
+          { k: 'entrada', l: 'Hora entrada', t: 'time', req: 1 },
+          { k: 'salida', l: 'Hora salida', t: 'time' },
+          { k: 'pausa', l: 'Descuento comida (min)', t: 'num' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: {
+          fecha: jItem.fecha || todayStr(),
+          entrada: jItem.entrada || '09:00',
+          salida: jItem.salida || '',
+          pausa: jItem.pausa != null ? jItem.pausa : 30,
+          notas: jItem.notas || ''
+        },
+        onSave: function (v) {
+          jsE[idxE] = Object.assign({}, jItem, {
+            fecha: v.fecha,
+            entrada: v.entrada,
+            salida: v.salida,
+            pausa: toNum(v.pausa) != null ? toNum(v.pausa) : 0,
+            notas: v.notas.trim()
+          });
+          put('horas', Object.assign({}, trE, { jornadas: jsE }));
+          toast('Jornada actualizada.');
+        },
+        onDelete: function () {
+          jsE.splice(idxE, 1);
+          put('horas', Object.assign({}, trE, { jornadas: jsE }));
+          toast('Jornada borrada.');
+        }
+      });
+    } else if (a === 'tr-toggle-cobro') {
+      var trC = getTrabajoById(id); if (!trC) return;
+      var nextCob = !trC.cobrado;
+      put('horas', Object.assign({}, trC, { cobrado: nextCob }));
+      toast(nextCob ? 'Trabajo marcado como cobrado.' : 'Trabajo marcado como no cobrado.');
+    } else if (a === 'segR') {
+      segR = t.dataset.v;
+      render();
+    } else if (a === 'reg-new') {
+      var tipoR = t.dataset.tipo || 'recibido';
+      openSheet({
+        title: tipoR === 'dar' ? 'Nuevo regalo para dar' : 'Nuevo regalo que me llega',
+        fields: [
+          { k: 'tipo', l: 'Tipo', t: 'sel', opts: [['recibido', 'Me llega / Recibido'], ['dar', 'Tengo que dar']] },
+          { k: 'nombre', l: 'Regalo', t: 'text', req: 1, ph: 'Ej. Auriculares, Perfume...' },
+          { k: 'persona', l: 'Persona', t: 'text', ph: 'Ej. Abuelos, Laura...' },
+          { k: 'valor', l: 'Valor estimado (€)', t: 'num' },
+          { k: 'fecha', l: 'Fecha', t: 'date' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: { tipo: tipoR, nombre: '', persona: '', valor: '', fecha: todayStr(), notas: '' },
+        onSave: function (v) {
+          put('regalos', {
+            tipo: v.tipo,
+            nombre: v.nombre.trim(),
+            persona: v.persona.trim(),
+            valor: toNum(v.valor) || 0,
+            fecha: v.fecha || todayStr(),
+            notas: v.notas.trim(),
+            recibido: false,
+            entregado: false
+          });
+          segR = v.tipo === 'dar' ? 'dar' : 'recibidos';
+          render();
+          toast('Regalo guardado.');
+        }
+      });
+    } else if (a === 'reg-edit') {
+      var rg = byId('regalos', id); if (!rg) return;
+      openSheet({
+        title: 'Editar regalo',
+        fields: [
+          { k: 'tipo', l: 'Tipo', t: 'sel', opts: [['recibido', 'Me llega / Recibido'], ['dar', 'Tengo que dar']] },
+          { k: 'nombre', l: 'Regalo', t: 'text', req: 1 },
+          { k: 'persona', l: 'Persona', t: 'text' },
+          { k: 'valor', l: 'Valor estimado (€)', t: 'num' },
+          { k: 'fecha', l: 'Fecha', t: 'date' },
+          { k: 'notas', l: 'Notas', t: 'area', rows: 2 }
+        ],
+        values: { tipo: rg.tipo || 'recibido', nombre: rg.nombre, persona: rg.persona || '', valor: rg.valor || '', fecha: rg.fecha || todayStr(), notas: rg.notas || '' },
+        onSave: function (v) {
+          put('regalos', Object.assign({}, rg, {
+            tipo: v.tipo,
+            nombre: v.nombre.trim(),
+            persona: v.persona.trim(),
+            valor: toNum(v.valor) || 0,
+            fecha: v.fecha || todayStr(),
+            notas: v.notas.trim()
+          }));
+          toast('Regalo actualizado.');
+        },
+        onDelete: function () { remove('regalos', rg.id); }
+      });
+    } else if (a === 'reg-toggle') {
+      var rgT = byId('regalos', id); if (!rgT) return;
+      if (rgT.tipo === 'dar') put('regalos', Object.assign({}, rgT, { entregado: !rgT.entregado }));
+      else put('regalos', Object.assign({}, rgT, { recibido: !rgT.recibido }));
+    } else if (a === 'reg-a-cosas') {
+      var rgC = byId('regalos', id); if (!rgC) return;
+      put('cosas', {
+        nombre: rgC.nombre,
+        categoria: defCat('cosas'),
+        pagado: 0,
+        valor: num(rgC.valor) || 0,
+        fecha: rgC.fecha || todayStr(),
+        notas: 'Regalo' + (rgC.persona ? ' de ' + rgC.persona : '')
+      });
+      put('regalos', Object.assign({}, rgC, { recibido: true, pasadoCosas: true }));
+      toast('Añadido a Mis cosas.');
+    } else if (a === 'fichar-entrada') {
+      var nt = new Date();
+      var hmE = pad(nt.getHours()) + ':' + pad(nt.getMinutes());
+      put('horas', {
+        proyecto: 'Trabajo',
+        fecha: todayStr(),
+        entrada: hmE,
+        salida: '',
+        pausa: 0,
+        tarifa: 0,
+        notas: ''
+      });
+      toast('Entrada fichada a las ' + hmE);
+    } else if (a === 'fichar-salida') {
+      var hr = byId('horas', id); if (!hr) return;
+      var nt2 = new Date();
+      var hmS = pad(nt2.getHours()) + ':' + pad(nt2.getMinutes());
+      var updH = Object.assign({}, hr, { salida: hmS });
+      put('horas', updH);
+      toast('Salida fichada · Total ' + fmtDur(calcMinutos(updH)));
     } else if (a === 'cobrada') {
       var fx = byId('fijos', id); if (!fx) return;
       put('gastos', { tipo: 'gasto', metodo: 'Tarjeta', concepto: fx.nombre, importe: fx.importe, categoria: fx.categoria || defCat('gastos'), fecha: todayStr(), origen: 'manual' });
